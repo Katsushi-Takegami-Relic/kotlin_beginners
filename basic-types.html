@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Basic types | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container content">
+      <h1>Basic types</h1>
+      <p class="lede">Kotlinの基本的なデータ型（数値、文字、真偽値、配列）の概念と使用方法を学びます。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>Kotlinの基本型は、プログラムで使用する基本的なデータを表現するために使用されます。数値、文字、真偽値、配列などが利用可能です。</p>
+
+      <pre class="code"><code>// 基本的なデータ型の例
+fun main() {
+    // 数値型
+    val intNumber: Int = 42
+    val longNumber: Long = 123456789L
+    val floatNumber: Float = 3.14f
+    val doubleNumber: Double = 3.14159265359
+    
+    println("Int: $intNumber")
+    // 出力: Int: 42
+    println("Long: $longNumber")
+    // 出力: Long: 123456789
+    println("Float: $floatNumber")
+    // 出力: Float: 3.14
+    println("Double: $doubleNumber")
+    // 出力: Double: 3.14159265359
+    
+    // 文字型
+    val char: Char = 'A'
+    val string: String = "Hello, Kotlin!"
+    
+    println("Char: $char")
+    // 出力: Char: A
+    println("String: $string")
+    // 出力: String: Hello, Kotlin!
+    
+    // 真偽値型
+    val isTrue: Boolean = true
+    val isFalse: Boolean = false
+    
+    println("True: $isTrue")
+    // 出力: True: true
+    println("False: $isFalse")
+    // 出力: False: false
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>型の概念</strong>: Kotlin は静的型付け言語で型が固定、PHP は動的型付け言語で型が可変</li>
+        <li><strong>型の明示</strong>: Kotlin は <code>val number: Int = 42</code> で型明示、PHP は <code>$number = 42</code> で型推論</li>
+        <li><strong>型安全性</strong>: Kotlin はコンパイル時に型チェック、PHP は実行時に型チェック</li>
+      </ul>
+
+      <h2>2. 数値型（段階2）</h2>
+      <p>Kotlinの数値型は、整数と浮動小数点数を表現するために使用されます。各型には適切な範囲と精度があります。</p>
+      <pre class="code"><code>fun main() {
+    // 整数型
+    val byteNumber: Byte = 127
+    val shortNumber: Short = 32767
+    val intNumber: Int = 2147483647
+    val longNumber: Long = 9223372036854775807L
+    
+    println("Byte: $byteNumber (${Byte.MIN_VALUE} to ${Byte.MAX_VALUE})")
+    // 出力: Byte: 127 (-128 to 127)
+    println("Short: $shortNumber (${Short.MIN_VALUE} to ${Short.MAX_VALUE})")
+    // 出力: Short: 32767 (-32768 to 32767)
+    println("Int: $intNumber (${Int.MIN_VALUE} to ${Int.MAX_VALUE})")
+    // 出力: Int: 2147483647 (-2147483648 to 2147483647)
+    println("Long: $longNumber (${Long.MIN_VALUE} to ${Long.MAX_VALUE})")
+    // 出力: Long: 9223372036854775807 (-9223372036854775808 to 9223372036854775807)
+    
+    // 浮動小数点数型
+    val floatNumber: Float = 3.14159f
+    val doubleNumber: Double = 3.14159265359
+    
+    println("Float: $floatNumber (${Float.MIN_VALUE} to ${Float.MAX_VALUE})")
+    // 出力: Float: 3.14159 (1.4E-45 to 3.4028235E38)
+    println("Double: $doubleNumber (${Double.MIN_VALUE} to ${Double.MAX_VALUE})")
+    // 出力: Double: 3.14159265359 (4.9E-324 to 1.7976931348623157E308)
+    
+    // 数値の変換
+    val intValue = 42
+    val longValue: Long = intValue.toLong()
+    val floatValue: Float = intValue.toFloat()
+    val doubleValue: Double = intValue.toDouble()
+    
+    println("Int to Long: $longValue")
+    // 出力: Int to Long: 42
+    println("Int to Float: $floatValue")
+    // 出力: Int to Float: 42.0
+    println("Int to Double: $doubleValue")
+    // 出力: Int to Double: 42.0
+    
+    // 数値の演算
+    val a = 10
+    val b = 3
+    
+    println("Addition: $a + $b = ${a + b}")
+    // 出力: Addition: 10 + 3 = 13
+    println("Subtraction: $a - $b = ${a - b}")
+    // 出力: Subtraction: 10 - 3 = 7
+    println("Multiplication: $a * $b = ${a * b}")
+    // 出力: Multiplication: 10 * 3 = 30
+    println("Division: $a / $b = ${a / b}")
+    // 出力: Division: 10 / 3 = 3
+    println("Modulo: $a % $b = ${a % b}")
+    // 出力: Modulo: 10 % 3 = 1
+    
+    // 浮動小数点数の演算
+    val x = 10.5
+    val y = 3.2
+    
+    println("Float addition: $x + $y = ${x + y}")
+    // 出力: Float addition: 10.5 + 3.2 = 13.7
+    println("Float multiplication: $x * $y = ${x * y}")
+    // 出力: Float multiplication: 10.5 * 3.2 = 33.6
+    println("Float division: $x / $y = ${x / y}")
+    // 出力: Float division: 10.5 / 3.2 = 3.28125
+    
+    // 数値の比較
+    println("$a > $b: ${a > b}")
+    // 出力: 10 > 3: true
+    println("$a == $b: ${a == b}")
+    // 出力: 10 == 3: false
+    println("$a != $b: ${a != b}")
+    // 出力: 10 != 3: true
+    println("$x > $y: ${x > y}")
+    // 出力: 10.5 > 3.2: true
+}
+</code></pre>
+
+      <h3>PHPとの違い（数値型）</h3>
+      <ul>
+        <li><strong>整数型</strong>: Kotlin は <code>Byte</code>、<code>Short</code>、<code>Int</code>、<code>Long</code> で明示的な整数型、PHP は <code>int</code> で整数型</li>
+        <li><strong>浮動小数点数型</strong>: Kotlin は <code>Float</code>、<code>Double</code> で明示的な浮動小数点数型、PHP は <code>float</code> で浮動小数点数型</li>
+        <li><strong>型変換</strong>: Kotlin は <code>toLong()</code>、<code>toFloat()</code> で明示的な型変換、PHP は自動的な型変換</li>
+        <li><strong>範囲制限</strong>: Kotlin は各型に明確な範囲制限、PHP は動的な範囲制限</li>
+        <li><strong>精度</strong>: Kotlin は <code>Float</code> と <code>Double</code> で異なる精度、PHP は <code>float</code> で単一精度</li>
+      </ul>
+
+      <h2>3. 文字型と文字列型（段階2）</h2>
+      <p>Kotlinの文字型と文字列型は、テキストデータを表現するために使用されます。文字型は単一の文字、文字列型は複数の文字のシーケンスを表現します。</p>
+      <pre class="code"><code>fun main() {
+    // 文字型（Char）
+    val charA: Char = 'A'
+    val charDigit: Char = '5'
+    val charSymbol: Char = '@'
+    
+    println("Char A: $charA")
+    // 出力: Char A: A
+    println("Char digit: $charDigit")
+    // 出力: Char digit: 5
+    println("Char symbol: $charSymbol")
+    // 出力: Char symbol: @
+    
+    // 文字の操作
+    println("A is letter: ${charA.isLetter()}")
+    // 出力: A is letter: true
+    println("5 is digit: ${charDigit.isDigit()}")
+    // 出力: 5 is digit: true
+    println("A is uppercase: ${charA.isUpperCase()}")
+    // 出力: A is uppercase: true
+    println("A to lowercase: ${charA.lowercase()}")
+    // 出力: A to lowercase: a
+    
+    // 文字列型（String）
+    val simpleString: String = "Hello, Kotlin!"
+    val multiLineString: String = """
+        This is a
+        multi-line
+        string
+    """.trimIndent()
+    
+    println("Simple string: $simpleString")
+    // 出力: Simple string: Hello, Kotlin!
+    println("Multi-line string:")
+    println(multiLineString)
+    // 出力:
+    // Multi-line string:
+    // This is a
+    // multi-line
+    // string
+    
+    // 文字列の操作
+    val name = "Alice"
+    val age = 25
+    
+    println("Name: $name, Age: $age")
+    // 出力: Name: Alice, Age: 25
+    println("Name length: ${name.length}")
+    // 出力: Name length: 5
+    println("Name uppercase: ${name.uppercase()}")
+    // 出力: Name uppercase: ALICE
+    println("Name lowercase: ${name.lowercase()}")
+    // 出力: Name lowercase: alice
+    
+    // 文字列の連結
+    val firstName = "John"
+    val lastName = "Doe"
+    val fullName = firstName + " " + lastName
+    val fullName2 = "$firstName $lastName"
+    
+    println("Full name (concatenation): $fullName")
+    // 出力: Full name (concatenation): John Doe
+    println("Full name (interpolation): $fullName2")
+    // 出力: Full name (interpolation): John Doe
+    
+    // 文字列の検索と置換
+    val text = "Hello, World! Hello, Kotlin!"
+    
+    println("Contains 'World': ${text.contains("World")}")
+    // 出力: Contains 'World': true
+    println("Starts with 'Hello': ${text.startsWith("Hello")}")
+    // 出力: Starts with 'Hello': true
+    println("Ends with 'Kotlin!': ${text.endsWith("Kotlin!")}")
+    // 出力: Ends with 'Kotlin!': true
+    println("Replace 'Hello' with 'Hi': ${text.replace("Hello", "Hi")}")
+    // 出力: Replace 'Hello' with 'Hi': Hi, World! Hi, Kotlin!
+    
+    // 文字列の分割
+    val words = text.split(", ")
+    println("Split words: $words")
+    // 出力: Split words: [Hello, World! Hello, Kotlin!]
+    
+    // 文字列の部分取得
+    println("Substring (0-5): ${text.substring(0, 5)}")
+    // 出力: Substring (0-5): Hello
+    println("First 5 characters: ${text.take(5)}")
+    // 出力: First 5 characters: Hello
+    println("Last 7 characters: ${text.takeLast(7)}")
+    // 出力: Last 7 characters: Kotlin!
+}
+</code></pre>
+
+      <h3>PHPとの違い（文字型と文字列型）</h3>
+      <ul>
+        <li><strong>文字型</strong>: Kotlin は <code>Char</code> で単一文字、PHP は文字型の概念なし</li>
+        <li><strong>文字列型</strong>: Kotlin は <code>String</code> で不変文字列、PHP は可変文字列</li>
+        <li><strong>文字列補間</strong>: Kotlin は <code>"Hello, $name"</code> で文字列補間、PHP は <code>"Hello, $name"</code> で文字列補間</li>
+        <li><strong>メソッド呼び出し</strong>: Kotlin は <code>name.uppercase()</code> でメソッド呼び出し、PHP は <code>strtoupper($name)</code> で関数呼び出し</li>
+        <li><strong>不変性</strong>: Kotlin は文字列が不変、PHP は文字列が可変</li>
+        <li><strong>多行文字列</strong>: Kotlin は <code>"""</code> で多行文字列、PHP は <code>heredoc</code> で多行文字列</li>
+      </ul>
+
+      <h2>4. 真偽値型（段階2）</h2>
+      <p>Kotlinの真偽値型は、真（true）と偽（false）の2つの値を表現するために使用されます。条件分岐や論理演算で重要な役割を果たします。</p>
+      <pre class="code"><code>fun main() {
+    // 基本的な真偽値
+    val isTrue: Boolean = true
+    val isFalse: Boolean = false
+    
+    println("True: $isTrue")
+    // 出力: True: true
+    println("False: $isFalse")
+    // 出力: False: false
+    
+    // 比較演算子
+    val a = 10
+    val b = 5
+    
+    println("$a > $b: ${a > b}")
+    // 出力: 10 > 5: true
+    println("$a < $b: ${a < b}")
+    // 出力: 10 < 5: false
+    println("$a >= $b: ${a >= b}")
+    // 出力: 10 >= 5: true
+    println("$a <= $b: ${a <= b}")
+    // 出力: 10 <= 5: false
+    println("$a == $b: ${a == b}")
+    // 出力: 10 == 5: false
+    println("$a != $b: ${a != b}")
+    // 出力: 10 != 5: true
+    
+    // 論理演算子
+    val x = true
+    val y = false
+    
+    println("x AND y: ${x && y}")
+    // 出力: x AND y: false
+    println("x OR y: ${x || y}")
+    // 出力: x OR y: true
+    println("NOT x: ${!x}")
+    // 出力: NOT x: false
+    println("NOT y: ${!y}")
+    // 出力: NOT y: true
+    
+    // 複雑な論理式
+    val age = 25
+    val hasLicense = true
+    val isEligible = age >= 18 && hasLicense
+    
+    println("Age: $age, Has license: $hasLicense")
+    // 出力: Age: 25, Has license: true
+    println("Is eligible to drive: $isEligible")
+    // 出力: Is eligible to drive: true
+    
+    // 短絡評価
+    val result1 = false && expensiveOperation()
+    val result2 = true || expensiveOperation()
+    
+    println("Result 1: $result1")
+    // 出力: Result 1: false
+    println("Result 2: $result2")
+    // 出力: Result 2: true
+    
+    // 真偽値の変換
+    val number = 42
+    val isPositive = number > 0
+    val isEven = number % 2 == 0
+    
+    println("Number: $number")
+    // 出力: Number: 42
+    println("Is positive: $isPositive")
+    // 出力: Is positive: true
+    println("Is even: $isEven")
+    // 出力: Is even: true
+    
+    // 真偽値の配列
+    val booleanArray = booleanArrayOf(true, false, true, true, false)
+    println("Boolean array: ${booleanArray.joinToString()}")
+    // 出力: Boolean array: true, false, true, true, false
+    
+    // 真偽値のカウント
+    val trueCount = booleanArray.count { it }
+    val falseCount = booleanArray.count { !it }
+    
+    println("True count: $trueCount")
+    // 出力: True count: 3
+    println("False count: $falseCount")
+    // 出力: False count: 2
+}
+
+fun expensiveOperation(): Boolean {
+    println("Expensive operation executed!")
+    // 出力: Expensive operation executed!
+    return true
+}
+</code></pre>
+
+      <h3>PHPとの違い（真偽値型）</h3>
+      <ul>
+        <li><strong>真偽値型</strong>: Kotlin は <code>Boolean</code> で真偽値型、PHP は <code>bool</code> で真偽値型</li>
+        <li><strong>論理演算子</strong>: Kotlin は <code>&&</code>、<code>||</code>、<code>!</code> で論理演算子、PHP は <code>&&</code>、<code>||</code>、<code>!</code> で論理演算子</li>
+        <li><strong>短絡評価</strong>: Kotlin は論理演算子で短絡評価、PHP は論理演算子で短絡評価</li>
+        <li><strong>真偽値の配列</strong>: Kotlin は <code>booleanArrayOf()</code> で真偽値配列、PHP は配列で真偽値</li>
+        <li><strong>型安全性</strong>: Kotlin は真偽値の型が固定、PHP は真偽値の型が動的</li>
+      </ul>
+
+      <h2>5. 配列型（段階3）</h2>
+      <p>Kotlinの配列型は、同じ型の要素を格納する固定サイズのコレクションです。様々な型の配列を作成し、操作することができます。</p>
+      <pre class="code"><code>fun main() {
+    // 基本的な配列の作成
+    val intArray = intArrayOf(1, 2, 3, 4, 5)
+    val stringArray = arrayOf("apple", "banana", "cherry")
+    val booleanArray = booleanArrayOf(true, false, true)
+    
+    println("Int array: ${intArray.joinToString()}")
+    // 出力: Int array: 1, 2, 3, 4, 5
+    println("String array: ${stringArray.joinToString()}")
+    // 出力: String array: apple, banana, cherry
+    println("Boolean array: ${booleanArray.joinToString()}")
+    // 出力: Boolean array: true, false, true
+    
+    // 配列のサイズとアクセス
+    println("Int array size: ${intArray.size}")
+    // 出力: Int array size: 5
+    println("First element: ${intArray[0]}")
+    // 出力: First element: 1
+    println("Last element: ${intArray[intArray.size - 1]}")
+    // 出力: Last element: 5
+    
+    // 配列の反復処理
+    println("=== Array Iteration ===")
+    for (element in intArray) {
+        println("Element: $element")
+    }
+    // 出力:
+    // === Array Iteration ===
+    // Element: 1
+    // Element: 2
+    // Element: 3
+    // Element: 4
+    // Element: 5
+    
+    for (index in intArray.indices) {
+        println("Index $index: ${intArray[index]}")
+    }
+    // 出力:
+    // Index 0: 1
+    // Index 1: 2
+    // Index 2: 3
+    // Index 3: 4
+    // Index 4: 5
+    
+    for ((index, element) in intArray.withIndex()) {
+        println("Index $index: Element $element")
+    }
+    // 出力:
+    // Index 0: Element 1
+    // Index 1: Element 2
+    // Index 2: Element 3
+    // Index 3: Element 4
+    // Index 4: Element 5
+    
+    // 配列の操作
+    println("=== Array Operations ===")
+    val numbers = intArrayOf(10, 20, 30, 40, 50)
+    
+    println("Original: ${numbers.joinToString()}")
+    // 出力: Original: 10, 20, 30, 40, 50
+    numbers[2] = 35
+    println("After modification: ${numbers.joinToString()}")
+    // 出力: After modification: 10, 20, 35, 40, 50
+    
+    // 配列の検索
+    val searchValue = 30
+    val index = numbers.indexOf(searchValue)
+    if (index != -1) {
+        println("$searchValue found at index $index")
+        // 出力: 30 found at index 2
+    } else {
+        println("$searchValue not found")
+    }
+    
+    // 配列のソート
+    val unsortedArray = intArrayOf(5, 2, 8, 1, 9, 3)
+    val sortedArray = unsortedArray.sortedArray()
+    
+    println("Unsorted: ${unsortedArray.joinToString()}")
+    // 出力: Unsorted: 5, 2, 8, 1, 9, 3
+    println("Sorted: ${sortedArray.joinToString()}")
+    // 出力: Sorted: 1, 2, 3, 5, 8, 9
+    
+    // 配列のフィルタリングと変換
+    val filteredArray = numbers.filter { it > 25 }
+    val doubledArray = numbers.map { it * 2 }
+    
+    println("Numbers > 25: ${filteredArray.joinToString()}")
+    // 出力: Numbers > 25: 30, 40, 50
+    println("Doubled numbers: ${doubledArray.joinToString()}")
+    // 出力: Doubled numbers: 20, 40, 60, 80, 100
+    
+    // 多次元配列
+    val matrix = arrayOf(
+        intArrayOf(1, 2, 3),
+        intArrayOf(4, 5, 6),
+        intArrayOf(7, 8, 9)
+    )
+    
+    println("=== Matrix ===")
+    for (row in matrix) {
+        println(row.joinToString(" "))
+    }
+    // 出力:
+    // === Matrix ===
+    // 1 2 3
+    // 4 5 6
+    // 7 8 9
+    
+    // 配列の作成（サイズ指定）
+    val size = 5
+    val newArray = IntArray(size) { it * 2 }
+    println("New array: ${newArray.joinToString()}")
+    // 出力: New array: 0, 2, 4, 6, 8
+    
+    // 配列の比較
+    val array1 = intArrayOf(1, 2, 3)
+    val array2 = intArrayOf(1, 2, 3)
+    val array3 = intArrayOf(3, 2, 1)
+    
+    println("Array1 == Array2: ${array1.contentEquals(array2)}")
+    // 出力: Array1 == Array2: true
+    println("Array1 == Array3: ${array1.contentEquals(array3)}")
+    // 出力: Array1 == Array3: false
+}
+</code></pre>
+
+      <h3>PHPとの違い（配列型）</h3>
+      <ul>
+        <li><strong>配列の型</strong>: Kotlin は <code>IntArray</code>、<code>Array&lt;String&gt;</code> で型指定配列、PHP は配列で全ての型を格納</li>
+        <li><strong>配列のサイズ</strong>: Kotlin は固定サイズの配列、PHP は可変サイズの配列</li>
+        <li><strong>配列の操作</strong>: Kotlin は <code>filter</code>、<code>map</code> などの高階関数、PHP は <code>array_filter</code>、<code>array_map</code> などの関数</li>
+        <li><strong>配列の反復処理</strong>: Kotlin は <code>indices</code>、<code>withIndex()</code> でインデックス付き、PHP は <code>foreach</code> でインデックス付き</li>
+        <li><strong>多次元配列</strong>: Kotlin は <code>Array&lt;IntArray&gt;</code> で多次元配列、PHP は配列の配列で多次元配列</li>
+        <li><strong>配列の比較</strong>: Kotlin は <code>contentEquals()</code> で配列比較、PHP は <code>==</code> で配列比較</li>
+      </ul>
+
+      <h2>6. 実践的な基本型の使用例（段階4）</h2>
+      <p>基本的なデータ型を組み合わせて、実用的なアプリケーションを作成してみましょう。</p>
+      <pre class="code"><code>// 実践的な基本型の使用例
+data class Student(
+    val id: Int,
+    val name: String,
+    val age: Int,
+    val grades: DoubleArray,
+    val isActive: Boolean
+)
+
+class GradeCalculator {
+    fun calculateAverage(grades: DoubleArray): Double {
+        return if (grades.isNotEmpty()) grades.average() else 0.0
+    }
+    
+    fun calculateGrade(score: Double): String {
+        return when {
+            score >= 90 -> "A"
+            score >= 80 -> "B"
+            score >= 70 -> "C"
+            score >= 60 -> "D"
+            else -> "F"
+        }
+    }
+    
+    fun getGradeStatistics(grades: DoubleArray): Map<String, Any> {
+        return mapOf(
+            "count" to grades.size,
+            "average" to grades.average(),
+            "highest" to grades.maxOrNull() ?: 0.0,
+            "lowest" to grades.minOrNull() ?: 0.0,
+            "passing" to grades.count { it >= 60 },
+            "failing" to grades.count { it < 60 }
+        )
+    }
+}
+
+class StudentManager {
+    private val students = mutableListOf<Student>()
+    private val gradeCalculator = GradeCalculator()
+    
+    fun addStudent(name: String, age: Int, grades: DoubleArray): Int {
+        val id = students.size + 1
+        val student = Student(id, name, age, grades, true)
+        students.add(student)
+        println("Student added: $name (ID: $id)")
+        // 出力: Student added: Alice Johnson (ID: 1)
+        return id
+    }
+    
+    fun updateStudentGrades(studentId: Int, newGrades: DoubleArray): Boolean {
+        val student = students.find { it.id == studentId }
+        if (student != null) {
+            val updatedStudent = student.copy(grades = newGrades)
+            val index = students.indexOf(student)
+            students[index] = updatedStudent
+            println("Grades updated for ${student.name}")
+            // 出力: Grades updated for Bob Smith
+            return true
+        }
+        return false
+    }
+    
+    fun getStudentInfo(studentId: Int): String {
+        val student = students.find { it.id == studentId }
+        if (student != null) {
+            val average = gradeCalculator.calculateAverage(student.grades)
+            val grade = gradeCalculator.calculateGrade(average)
+            
+            return buildString {
+                appendLine("=== Student Information ===")
+                appendLine("ID: ${student.id}")
+                appendLine("Name: ${student.name}")
+                appendLine("Age: ${student.age}")
+                appendLine("Status: ${if (student.isActive) "Active" else "Inactive"}")
+                appendLine("Grades: ${student.grades.joinToString(", ")}")
+                appendLine("Average: ${String.format("%.2f", average)}")
+                appendLine("Letter Grade: $grade")
+            }
+        }
+        return "Student not found"
+    }
+    
+    fun getClassStatistics(): String {
+        if (students.isEmpty()) {
+            return "No students in class"
+        }
+        
+        val allGrades = students.flatMap { it.grades.toList() }.toDoubleArray()
+        val stats = gradeCalculator.getGradeStatistics(allGrades)
+        
+        return buildString {
+            appendLine("=== Class Statistics ===")
+            appendLine("Total students: ${students.size}")
+            appendLine("Total grades: ${stats["count"]}")
+            appendLine("Class average: ${String.format("%.2f", stats["average"] as Double)}")
+            appendLine("Highest grade: ${String.format("%.2f", stats["highest"] as Double)}")
+            appendLine("Lowest grade: ${String.format("%.2f", stats["lowest"] as Double)}")
+            appendLine("Passing students: ${stats["passing"]}")
+            appendLine("Failing students: ${stats["failing"]}")
+        }
+    }
+    
+    fun findTopStudents(limit: Int): List<Student> {
+        return students
+            .sortedByDescending { gradeCalculator.calculateAverage(it.grades) }
+            .take(limit)
+    }
+    
+    fun getStudentsByAgeRange(minAge: Int, maxAge: Int): List<Student> {
+        return students.filter { it.age in minAge..maxAge }
+    }
+    
+    fun deactivateStudent(studentId: Int): Boolean {
+        val student = students.find { it.id == studentId }
+        if (student != null) {
+            val updatedStudent = student.copy(isActive = false)
+            val index = students.indexOf(student)
+            students[index] = updatedStudent
+            println("Student ${student.name} deactivated")
+            return true
+        }
+        return false
+    }
+}
+
+fun main() {
+    val studentManager = StudentManager()
+    
+    // 学生の追加
+    studentManager.addStudent("Alice Johnson", 20, doubleArrayOf(85.5, 92.0, 88.5, 90.0))
+    // 出力: Student added: Alice Johnson (ID: 1)
+    studentManager.addStudent("Bob Smith", 19, doubleArrayOf(78.0, 82.5, 85.0, 80.0))
+    // 出力: Student added: Bob Smith (ID: 2)
+    studentManager.addStudent("Charlie Brown", 21, doubleArrayOf(95.0, 98.5, 92.0, 96.5))
+    // 出力: Student added: Charlie Brown (ID: 3)
+    studentManager.addStudent("Diana Prince", 20, doubleArrayOf(88.0, 85.5, 90.0, 87.5))
+    // 出力: Student added: Diana Prince (ID: 4)
+    
+    println()
+    
+    // 学生情報の表示
+    for (i in 1..4) {
+        println(studentManager.getStudentInfo(i))
+        println()
+    }
+    // 出力例:
+    // === Student Information ===
+    // ID: 1
+    // Name: Alice Johnson
+    // Age: 20
+    // Status: Active
+    // Grades: 85.5, 92.0, 88.5, 90.0
+    // Average: 89.00
+    // Letter Grade: B
+    
+    // クラス統計の表示
+    println(studentManager.getClassStatistics())
+    // 出力例:
+    // === Class Statistics ===
+    // Total students: 4
+    // Total grades: 16
+    // Class average: 87.84
+    // Highest grade: 98.5
+    // Lowest grade: 78.0
+    // Passing students: 16
+    // Failing students: 0
+    
+    println()
+    
+    // トップ学生の表示
+    println("=== Top 2 Students ===")
+    val topStudents = studentManager.findTopStudents(2)
+    topStudents.forEach { student ->
+        val average = student.grades.average()
+        println("${student.name}: ${String.format("%.2f", average)}")
+    }
+    // 出力:
+    // === Top 2 Students ===
+    // Charlie Brown: 95.50
+    // Alice Johnson: 89.00
+    
+    println()
+    
+    // 年齢範囲での検索
+    println("=== Students aged 19-20 ===")
+    val youngStudents = studentManager.getStudentsByAgeRange(19, 20)
+    youngStudents.forEach { student ->
+        println("${student.name}: ${student.age} years old")
+    }
+    // 出力:
+    // === Students aged 19-20 ===
+    // Alice Johnson: 20 years old
+    // Bob Smith: 19 years old
+    // Diana Prince: 20 years old
+    
+    // 学生の成績更新
+    studentManager.updateStudentGrades(2, doubleArrayOf(85.0, 88.0, 90.0, 87.0))
+    // 出力: Grades updated for Bob Smith
+    
+    println()
+    println("Updated student info:")
+    println(studentManager.getStudentInfo(2))
+    // 出力例:
+    // === Student Information ===
+    // ID: 2
+    // Name: Bob Smith
+    // Age: 19
+    // Status: Active
+    // Grades: 85.0, 88.0, 90.0, 87.0
+    // Average: 87.50
+    // Letter Grade: B
+}
+</code></pre>
+
+      <h3>PHPとの違い（実践的な基本型の使用例）</h3>
+      <ul>
+        <li><strong>データクラス</strong>: Kotlin は <code>data class</code> で構造化データ、PHP は配列やクラスで構造化データ</li>
+        <li><strong>型安全性</strong>: Kotlin は <code>DoubleArray</code> で型安全な配列、PHP は配列で全ての型を格納</li>
+        <li><strong>高階関数</strong>: Kotlin は <code>flatMap</code>、<code>sortedByDescending</code> などの高階関数、PHP は関数の組み合わせ</li>
+        <li><strong>範囲演算子</strong>: Kotlin は <code>in minAge..maxAge</code> で範囲演算子、PHP は比較演算子の組み合わせ</li>
+        <li><strong>文字列構築</strong>: Kotlin は <code>buildString</code> で文字列構築、PHP は文字列連結</li>
+        <li><strong>null安全性</strong>: Kotlin は <code>maxOrNull()</code> でnull安全な操作、PHP は手動でnullチェック</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たす <code>TemperatureConverter</code> クラスを作成してください：</p>
+      <ul>
+        <li>摂氏、華氏、ケルビンの温度変換機能</li>
+        <li>温度の履歴記録と統計情報の表示</li>
+        <li>適切な基本型の使用</li>
+        <li>エラーハンドリングの実装</li>
+        <li>温度範囲の検証機能</li>
+      </ul>
+      <pre class="code"><code>// ここにコードを書いてください
+
+fun main() {
+    val converter = TemperatureConverter()
+    
+    converter.convertCelsiusToFahrenheit(25.0)
+    converter.convertFahrenheitToCelsius(77.0)
+    converter.convertCelsiusToKelvin(25.0)
+    
+    converter.showHistory()
+    converter.showStatistics()
+}
+</code></pre>
+      <details class="solution">
+        <summary>解答例を表示</summary>
+        <pre class="code"><code>data class TemperatureConversion(
+    val id: Int,
+    val fromUnit: String,
+    val toUnit: String,
+    val fromValue: Double,
+    val toValue: Double,
+    val timestamp: Long = System.currentTimeMillis()
+)
+
+class TemperatureConverter {
+    private val conversionHistory = mutableListOf<TemperatureConversion>()
+    private var nextId = 1
+    
+    // 摂氏から華氏への変換
+    fun convertCelsiusToFahrenheit(celsius: Double): Double? {
+        if (!isValidCelsius(celsius)) {
+            println("Error: Invalid Celsius temperature. Must be between -273.15 and 1000")
+            // 出力: Error: Invalid Celsius temperature. Must be between -273.15 and 1000
+            return null
+        }
+        
+        val fahrenheit = (celsius * 9/5) + 32
+        addToHistory("Celsius", "Fahrenheit", celsius, fahrenheit)
+        println("$celsius°C = ${String.format("%.2f", fahrenheit)}°F")
+        // 出力: 25.0°C = 77.00°F
+        return fahrenheit
+    }
+    
+    // 華氏から摂氏への変換
+    fun convertFahrenheitToCelsius(fahrenheit: Double): Double? {
+        if (!isValidFahrenheit(fahrenheit)) {
+            println("Error: Invalid Fahrenheit temperature. Must be between -459.67 and 1832")
+            // 出力: Error: Invalid Fahrenheit temperature. Must be between -459.67 and 1832
+            return null
+        }
+        
+        val celsius = (fahrenheit - 32) * 5/9
+        addToHistory("Fahrenheit", "Celsius", fahrenheit, celsius)
+        println("$fahrenheit°F = ${String.format("%.2f", celsius)}°C")
+        // 出力: 77.0°F = 25.00°C
+        return celsius
+    }
+    
+    // 摂氏からケルビンへの変換
+    fun convertCelsiusToKelvin(celsius: Double): Double? {
+        if (!isValidCelsius(celsius)) {
+            println("Error: Invalid Celsius temperature. Must be between -273.15 and 1000")
+            // 出力: Error: Invalid Celsius temperature. Must be between -273.15 and 1000
+            return null
+        }
+        
+        val kelvin = celsius + 273.15
+        addToHistory("Celsius", "Kelvin", celsius, kelvin)
+        println("$celsius°C = ${String.format("%.2f", kelvin)}K")
+        // 出力: 25.0°C = 298.15K
+        return kelvin
+    }
+    
+    // ケルビンから摂氏への変換
+    fun convertKelvinToCelsius(kelvin: Double): Double? {
+        if (!isValidKelvin(kelvin)) {
+            println("Error: Invalid Kelvin temperature. Must be between 0 and 1273.15")
+            return null
+        }
+        
+        val celsius = kelvin - 273.15
+        addToHistory("Kelvin", "Celsius", kelvin, celsius)
+        println("$kelvin K = ${String.format("%.2f", celsius)}°C")
+        return celsius
+    }
+    
+    // 華氏からケルビンへの変換
+    fun convertFahrenheitToKelvin(fahrenheit: Double): Double? {
+        if (!isValidFahrenheit(fahrenheit)) {
+            println("Error: Invalid Fahrenheit temperature. Must be between -459.67 and 1832")
+            return null
+        }
+        
+        val kelvin = (fahrenheit - 32) * 5/9 + 273.15
+        addToHistory("Fahrenheit", "Kelvin", fahrenheit, kelvin)
+        println("$fahrenheit°F = ${String.format("%.2f", kelvin)}K")
+        return kelvin
+    }
+    
+    // ケルビンから華氏への変換
+    fun convertKelvinToFahrenheit(kelvin: Double): Double? {
+        if (!isValidKelvin(kelvin)) {
+            println("Error: Invalid Kelvin temperature. Must be between 0 and 1273.15")
+            return null
+        }
+        
+        val fahrenheit = (kelvin - 273.15) * 9/5 + 32
+        addToHistory("Kelvin", "Fahrenheit", kelvin, fahrenheit)
+        println("$kelvin K = ${String.format("%.2f", fahrenheit)}°F")
+        return fahrenheit
+    }
+    
+    // 温度の妥当性チェック
+    private fun isValidCelsius(celsius: Double): Boolean {
+        return celsius >= -273.15 && celsius <= 1000
+    }
+    
+    private fun isValidFahrenheit(fahrenheit: Double): Boolean {
+        return fahrenheit >= -459.67 && fahrenheit <= 1832
+    }
+    
+    private fun isValidKelvin(kelvin: Double): Boolean {
+        return kelvin >= 0 && kelvin <= 1273.15
+    }
+    
+    // 履歴への追加
+    private fun addToHistory(fromUnit: String, toUnit: String, fromValue: Double, toValue: Double) {
+        val conversion = TemperatureConversion(nextId++, fromUnit, toUnit, fromValue, toValue)
+        conversionHistory.add(conversion)
+    }
+    
+    // 履歴の表示
+    fun showHistory() {
+        println("\n=== Conversion History ===")
+        if (conversionHistory.isEmpty()) {
+            println("No conversions yet")
+            return
+        }
+        
+        conversionHistory.forEach { conversion ->
+            val date = java.text.SimpleDateFormat("HH:mm:ss")
+                .format(java.util.Date(conversion.timestamp))
+            println("${conversion.id}. $date - ${conversion.fromValue} ${conversion.fromUnit} = ${String.format("%.2f", conversion.toValue)} ${conversion.toUnit}")
+        }
+        // 出力例:
+        // === Conversion History ===
+        // 1. 14:30:15 - 25.0 Celsius = 77.00 Fahrenheit
+        // 2. 14:30:16 - 77.0 Fahrenheit = 25.00 Celsius
+        // 3. 14:30:17 - 25.0 Celsius = 298.15 Kelvin
+    }
+    
+    // 統計情報の表示
+    fun showStatistics() {
+        if (conversionHistory.isEmpty()) {
+            println("No statistics available")
+            return
+        }
+        
+        val totalConversions = conversionHistory.size
+        val unitCounts = conversionHistory.groupBy { it.fromUnit }.mapValues { it.value.size }
+        val averageFromValue = conversionHistory.map { it.fromValue }.average()
+        val averageToValue = conversionHistory.map { it.toValue }.average()
+        
+        println("\n=== Statistics ===")
+        println("Total conversions: $totalConversions")
+        // 出力: Total conversions: 3
+        println("Average from value: ${String.format("%.2f", averageFromValue)}")
+        // 出力: Average from value: 42.33
+        println("Average to value: ${String.format("%.2f", averageToValue)}")
+        // 出力: Average to value: 133.38
+        println("Conversions by unit:")
+        unitCounts.forEach { (unit, count) ->
+            println("  $unit: $count times")
+        }
+        // 出力:
+        // Conversions by unit:
+        //   Celsius: 2 times
+        //   Fahrenheit: 1 times
+        
+        // 最も使用された変換
+        val mostUsedConversion = conversionHistory
+            .groupBy { "${it.fromUnit} to ${it.toUnit}" }
+            .maxByOrNull { it.value.size }
+        
+        mostUsedConversion?.let { (conversion, list) ->
+            println("Most used conversion: $conversion (${list.size} times)")
+            // 出力: Most used conversion: Celsius to Fahrenheit (1 times)
+        }
+    }
+    
+    // 特定の変換の履歴
+    fun getConversionsByType(fromUnit: String, toUnit: String): List<TemperatureConversion> {
+        return conversionHistory.filter { 
+            it.fromUnit == fromUnit && it.toUnit == toUnit 
+        }
+    }
+    
+    // 履歴のクリア
+    fun clearHistory() {
+        conversionHistory.clear()
+        nextId = 1
+        println("Conversion history cleared")
+        // 出力: Conversion history cleared
+    }
+    
+    // 温度範囲の検証
+    fun validateTemperatureRange(unit: String, min: Double, max: Double): Boolean {
+        return when (unit.lowercase()) {
+            "celsius" -> min >= -273.15 && max <= 1000
+            "fahrenheit" -> min >= -459.67 && max <= 1832
+            "kelvin" -> min >= 0 && max <= 1273.15
+            else -> false
+        }
+    }
+}
+
+fun main() {
+    val converter = TemperatureConverter()
+    
+    // 基本的な変換
+    converter.convertCelsiusToFahrenheit(25.0)
+    // 出力: 25.0°C = 77.00°F
+    converter.convertFahrenheitToCelsius(77.0)
+    // 出力: 77.0°F = 25.00°C
+    converter.convertCelsiusToKelvin(25.0)
+    // 出力: 25.0°C = 298.15K
+    converter.convertKelvinToFahrenheit(298.15)
+    // 出力: 298.15 K = 77.00°F
+    converter.convertFahrenheitToKelvin(98.6)
+    // 出力: 98.6°F = 310.15K
+    converter.convertKelvinToCelsius(373.15)
+    // 出力: 373.15 K = 100.00°C
+    
+    // エラーハンドリングのテスト
+    converter.convertCelsiusToFahrenheit(-300.0) // エラー
+    // 出力: Error: Invalid Celsius temperature. Must be between -273.15 and 1000
+    converter.convertFahrenheitToCelsius(2000.0) // エラー
+    // 出力: Error: Invalid Fahrenheit temperature. Must be between -459.67 and 1832
+    
+    // 履歴と統計の表示
+    converter.showHistory()
+    converter.showStatistics()
+    
+    // 特定の変換の履歴
+    println("\n=== Celsius to Fahrenheit Conversions ===")
+    val celsiusToFahrenheit = converter.getConversionsByType("Celsius", "Fahrenheit")
+    celsiusToFahrenheit.forEach { conversion ->
+        println("${conversion.fromValue}°C = ${String.format("%.2f", conversion.toValue)}°F")
+    }
+    // 出力:
+    // === Celsius to Fahrenheit Conversions ===
+    // 25.0°C = 77.00°F
+    
+    // 温度範囲の検証
+    println("\n=== Temperature Range Validation ===")
+    println("Celsius range -50 to 100: ${converter.validateTemperatureRange("Celsius", -50.0, 100.0)}")
+    // 出力: Celsius range -50 to 100: true
+    println("Fahrenheit range -100 to 200: ${converter.validateTemperatureRange("Fahrenheit", -100.0, 200.0)}")
+    // 出力: Fahrenheit range -100 to 200: true
+    println("Kelvin range 200 to 400: ${converter.validateTemperatureRange("Kelvin", 200.0, 400.0)}")
+    // 出力: Kelvin range 200 to 400: true
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-basic-types.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Basic types</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>基本型は、Kotlinでデータを表現するための基礎となる重要な機能です。段階的に学習することで、基本的な数値型から複雑な配列操作まで、幅広い用途で活用できます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: 静的型付け言語の特徴、型安全性、コンパイル時型チェック</li>
+        <li><strong>数値型</strong>: 整数型（Byte、Short、Int、Long）、浮動小数点数型（Float、Double）、型変換、数値演算</li>
+        <li><strong>文字型と文字列型</strong>: Char型、String型、文字列操作、文字列補間、文字列メソッド</li>
+        <li><strong>真偽値型</strong>: Boolean型、論理演算子、比較演算子、短絡評価</li>
+        <li><strong>配列型</strong>: 型指定配列、配列の操作、高階関数、多次元配列</li>
+        <li><strong>実践的な使用例</strong>: 学生管理システム、温度変換システムでの基本型の活用</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>型の概念</strong>: Kotlinは静的型付け言語で型が固定、PHPは動的型付け言語で型が可変</li>
+        <li><strong>型の明示</strong>: Kotlinはval number: Int = 42で型明示、PHPは$number = 42で型推論</li>
+        <li><strong>数値型</strong>: KotlinはByte、Short、Int、Longで明示的な整数型、PHPはintで整数型</li>
+        <li><strong>浮動小数点数型</strong>: KotlinはFloat、Doubleで明示的な浮動小数点数型、PHPはfloatで浮動小数点数型</li>
+        <li><strong>文字型</strong>: KotlinはCharで単一文字、PHPは文字型の概念なし</li>
+        <li><strong>文字列型</strong>: KotlinはStringで不変文字列、PHPは可変文字列</li>
+        <li><strong>真偽値型</strong>: KotlinはBooleanで真偽値型、PHPはboolで真偽値型</li>
+        <li><strong>配列型</strong>: KotlinはIntArray、Array&lt;String&gt;で型指定配列、PHPは配列で全ての型を格納</li>
+        <li><strong>型変換</strong>: KotlinはtoLong()、toFloat()で明示的な型変換、PHPは自動的な型変換</li>
+        <li><strong>高階関数</strong>: Kotlinはfilter、mapなどの高階関数が標準、PHPはarray_filter、array_mapなどの関数</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>基本型の基本を理解したら、次はコレクション、制御構文、関数など、Kotlinのより高度な機能を学びましょう。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./hello-world.html">← 前へ: Hello world</a>
+        <a class="next" href="./extension-functions.html">次へ: Extension functions →</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><small>原典は Kotlin 公式ドキュメントをご確認ください。</small></div>
+    </footer>
+  </body>
+  </html>

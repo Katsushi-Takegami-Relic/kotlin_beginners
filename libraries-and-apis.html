@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Libraries and APIs | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container content">
+      <h1>Libraries and APIs</h1>
+      <p class="lede">Kotlinの標準ライブラリ、Kotlinライブラリ、opt-in APIなど、Kotlinのライブラリシステムを学びます。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>Kotlinのライブラリシステムは、拡張関数ベースのAPI設計を採用しており、既存のJavaライブラリをKotlinらしく使用できるようにしています。</p>
+
+      <pre class="code"><code>// 標準ライブラリの基本使用
+import kotlin.math.*
+import kotlin.collections.*
+
+fun main() {
+    // 数学関数
+    println("PI: ${PI}")
+    // 出力: PI: 3.141592653589793
+    println("Square root of 16: ${sqrt(16.0)}")
+    // 出力: Square root of 16: 4.0
+    println("Absolute value of -42: ${abs(-42)}")
+    // 出力: Absolute value of -42: 42
+    
+    // コレクション操作
+    val numbers = listOf(1, 2, 3, 4, 5)
+    val doubled = numbers.map { it * 2 }
+    val evenNumbers = numbers.filter { it % 2 == 0 }
+    
+    println("Original: $numbers")
+    // 出力: Original: [1, 2, 3, 4, 5]
+    println("Doubled: $doubled")
+    // 出力: Doubled: [2, 4, 6, 8, 10]
+    println("Even: $evenNumbers")
+    // 出力: Even: [2, 4]
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>拡張関数ベースのAPI</strong>: Kotlin は拡張関数で既存クラスを拡張、PHP はグローバル関数や静的メソッド</li>
+        <li><strong>型安全</strong>: Kotlin はコンパイル時に型チェック、PHP は実行時に型チェック</li>
+        <li><strong>標準ライブラリ</strong>: Kotlin は豊富な標準ライブラリ、PHP は基本的な関数群</li>
+      </ul>
+
+      <h2>2. 標準ライブラリ（段階2）</h2>
+      <p>Kotlinの標準ライブラリは、コレクション操作、文字列処理、数学関数など、日常的なプログラミングタスクをサポートします。</p>
+
+      <pre class="code"><code>import kotlin.math.*
+import kotlin.collections.*
+import kotlin.time.*
+
+fun main() {
+    // 数学関数
+    println("=== Math Functions ===")
+    println("Max: ${max(10, 20)}")
+    // 出力: Max: 20
+    println("Min: ${min(10, 20)}")
+    // 出力: Min: 10
+    println("Round: ${round(3.7)}")
+    // 出力: Round: 4.0
+    println("Ceiling: ${ceil(3.2)}")
+    // 出力: Ceiling: 4.0
+    println("Floor: ${floor(3.8)}")
+    // 出力: Floor: 3.0
+    
+    // 文字列処理
+    println("\n=== String Processing ===")
+    val text = "  Hello, Kotlin!  "
+    println("Original: '$text'")
+    // 出力: Original: '  Hello, Kotlin!  '
+    println("Trimmed: '${text.trim()}'")
+    // 出力: Trimmed: 'Hello, Kotlin!'
+    println("Uppercase: '${text.uppercase()}'")
+    // 出力: Uppercase: '  HELLO, KOTLIN!  '
+    println("Lowercase: '${text.lowercase()}'")
+    // 出力: Lowercase: '  hello, kotlin!  '
+    println("Reversed: '${text.reversed()}'")
+    // 出力: Reversed: '  !niltoK ,olleH  '
+    
+    // コレクション操作
+    println("\n=== Collection Operations ===")
+    val list = listOf("apple", "banana", "cherry", "date")
+    val numbers = (1..10).toList()
+    
+    // フィルタリング
+    val longWords = list.filter { it.length > 5 }
+    val evenNumbers = numbers.filter { it % 2 == 0 }
+    
+    // マッピング
+    val wordLengths = list.map { it.length }
+    val squaredNumbers = numbers.map { it * it }
+    
+    // 検索
+    val firstLongWord = list.find { it.length > 5 }
+    val lastEvenNumber = numbers.findLast { it % 2 == 0 }
+    
+    println("Long words: $longWords")
+    // 出力: Long words: [banana, cherry]
+    println("Even numbers: $evenNumbers")
+    // 出力: Even numbers: [2, 4, 6, 8, 10]
+    println("Word lengths: $wordLengths")
+    // 出力: Word lengths: [5, 6, 6, 4]
+    println("Squared numbers: $squaredNumbers")
+    // 出力: Squared numbers: [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]
+    println("First long word: $firstLongWord")
+    // 出力: First long word: banana
+    println("Last even number: $lastEvenNumber")
+    // 出力: Last even number: 10
+    
+    // 時間処理
+    println("\n=== Time Processing ===")
+    val duration = 5000L
+    println("Duration: ${duration.milliseconds}")
+    // 出力: Duration: 5000ms
+    println("In seconds: ${duration.milliseconds.inWholeSeconds}")
+    // 出力: In seconds: 5
+    println("In minutes: ${duration.milliseconds.inWholeMinutes}")
+    // 出力: In minutes: 0
+}
+</code></pre>
+
+      <h3>PHPとの違い（標準ライブラリ）</h3>
+      <ul>
+        <li><strong>拡張関数</strong>: Kotlin は拡張関数で既存クラスを拡張、PHP はグローバル関数で配列を操作</li>
+        <li><strong>コレクション操作</strong>: Kotlin は <code>filter</code>、<code>map</code> などの高階関数、PHP は <code>array_filter</code>、<code>array_map</code> などの関数</li>
+        <li><strong>型安全</strong>: Kotlin は型安全なコレクション操作、PHP は配列の型が動的</li>
+      </ul>
+
+      <h2>3. Kotlinライブラリ（段階3）</h2>
+      <p>Kotlinには、特定の用途に特化したライブラリが多数用意されています。これらは標準ライブラリを拡張し、より専門的な機能を提供します。</p>
+
+      <pre class="code"><code>// kotlinx-datetimeライブラリの例
+// 注意: 実際のプロジェクトでは依存関係の追加が必要
+/*
+dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.4.0")
+}
+*/
+
+// 日付時刻処理の例（概念的な実装）
+class DateTimeExample {
+    fun demonstrateDateTime() {
+        println("=== Date and Time Processing ===")
+        
+        // 現在時刻の取得
+        val now = System.currentTimeMillis()
+        println("Current time: $now")
+        // 出力例: Current time: 1703123456789
+        
+        // 日付の計算
+        val oneDay = 24 * 60 * 60 * 1000L
+        val tomorrow = now + oneDay
+        val yesterday = now - oneDay
+        
+        println("Tomorrow: $tomorrow")
+        // 出力例: Tomorrow: 1703209856789
+        println("Yesterday: $yesterday")
+        // 出力例: Yesterday: 1703037056789
+        
+        // 時間のフォーマット
+        val date = java.util.Date(now)
+        val formatter = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+        println("Formatted: ${formatter.format(date)}")
+        // 出力例: Formatted: 2023-12-21 15:30:56
+    }
+}
+
+// kotlinx-coroutinesの例（概念的な実装）
+class CoroutinesExample {
+    fun demonstrateCoroutines() {
+        println("=== Coroutines Example ===")
+        
+        // 非同期処理のシミュレーション
+        val tasks = listOf("Task 1", "Task 2", "Task 3", "Task 4", "Task 5")
+        
+        tasks.forEach { task ->
+            println("Starting $task")
+            // 出力: Starting Task 1, Starting Task 2, Starting Task 3, Starting Task 4, Starting Task 5
+            // 実際のコルーチンでは非同期で実行
+            Thread.sleep(100) // シミュレーション用
+            println("Completed $task")
+            // 出力: Completed Task 1, Completed Task 2, Completed Task 3, Completed Task 4, Completed Task 5
+        }
+        
+        println("All tasks completed")
+        // 出力: All tasks completed
+    }
+}
+
+fun main() {
+    val dateTimeExample = DateTimeExample()
+    dateTimeExample.demonstrateDateTime()
+    
+    println()
+    
+    val coroutinesExample = CoroutinesExample()
+    coroutinesExample.demonstrateCoroutines()
+}
+</code></pre>
+
+      <h3>PHPとの違い（Kotlinライブラリ）</h3>
+      <ul>
+        <li><strong>ライブラリの豊富さ</strong>: Kotlin は豊富な公式ライブラリ、PHP はComposerでサードパーティライブラリ</li>
+        <li><strong>型安全</strong>: Kotlin は型安全なライブラリAPI、PHP は動的型のライブラリAPI</li>
+        <li><strong>統合性</strong>: Kotlin は標準ライブラリとの統合が良好、PHP はライブラリ間の統合が限定的</li>
+      </ul>
+
+      <h2>4. Opt-in API（段階3）</h2>
+      <p>Opt-in APIは、実験的または不安定な機能を使用する際に、開発者が明示的に同意することを要求する仕組みです。</p>
+
+      <pre class="code"><code>// Opt-in APIの例
+@OptIn(ExperimentalStdlibApi::class)
+fun demonstrateOptInAPI() {
+    println("=== Opt-in API Example ===")
+    
+    // 実験的なAPIの使用
+    val list = buildList<String> {
+        add("First")
+        add("Second")
+        add("Third")
+    }
+    
+    println("Built list: $list")
+    // 出力: Built list: [First, Second, Third]
+    
+    // その他の実験的API
+    val range = 1..10
+    val chunked = range.chunked(3)
+    println("Chunked range: $chunked")
+    // 出力: Chunked range: [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10]]
+}
+
+// カスタムOpt-inアノテーション
+@RequiresOptIn(
+    level = RequiresOptIn.Level.WARNING,
+    message = "This API is experimental and may change"
+)
+@Retention(AnnotationRetention.BINARY)
+@Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)
+annotation class ExperimentalFeature
+
+// 実験的機能の使用
+@OptIn(ExperimentalFeature::class)
+class ExperimentalClass {
+    fun experimentalMethod() {
+        println("This is an experimental method")
+        // 出力: This is an experimental method
+    }
+}
+
+fun main() {
+    // Opt-in APIの使用
+    demonstrateOptInAPI()
+    
+    println()
+    
+    // カスタムOpt-inアノテーションの使用
+    val experimental = ExperimentalClass()
+    experimental.experimentalMethod()
+    
+    // 注意: 実際の使用では適切なOpt-inアノテーションが必要
+    println("\nNote: Some APIs may require opt-in annotations")
+    // 出力: Note: Some APIs may require opt-in annotations
+}
+</code></pre>
+
+      <h3>PHPとの違い（Opt-in API）</h3>
+      <ul>
+        <li><strong>Opt-in APIの存在</strong>: Kotlin はOpt-in APIで実験的機能の使用を制御、PHP はOpt-in APIが存在しない</li>
+        <li><strong>アノテーション</strong>: Kotlin はアノテーションでAPIの使用を制御、PHP はアノテーションが限定的</li>
+        <li><strong>実験的機能</strong>: Kotlin は実験的機能の使用を明示的に制御、PHP は実験的機能の制御が限定的</li>
+      </ul>
+
+      <h2>5. ライブラリの統合（段階4）</h2>
+      <p>Kotlinのライブラリは、標準ライブラリと統合されており、一貫したAPIを提供します。</p>
+
+      <pre class="code"><code>// ライブラリ統合の例
+class LibraryIntegrationExample {
+    
+    fun demonstrateIntegration() {
+        println("=== Library Integration ===")
+        
+        // 標準ライブラリとコレクションの統合
+        val data = listOf("apple", "banana", "cherry", "date", "elderberry")
+        
+        // フィルタリングとマッピングの組み合わせ
+        val result = data
+            .filter { it.length > 5 }
+            .map { it.uppercase() }
+            .sorted()
+            .joinToString(", ")
+        
+        println("Filtered and processed: $result")
+        // 出力: Filtered and processed: BANANA, CHERRY, ELDERBERRY
+        
+        // 数値処理の統合
+        val numbers = (1..20).toList()
+        val statistics = mapOf(
+            "sum" to numbers.sum(),
+            "average" to numbers.average(),
+            "max" to numbers.maxOrNull(),
+            "min" to numbers.minOrNull(),
+            "count" to numbers.count()
+        )
+        
+        println("Statistics: $statistics")
+        // 出力: Statistics: {sum=210, average=10.5, max=20, min=1, count=20}
+        
+        // 文字列処理の統合
+        val text = "  Hello, Kotlin World!  "
+        val processedText = text
+            .trim()
+            .lowercase()
+            .replace("kotlin", "Kotlin")
+            .split(", ")
+            .joinToString(" -> ")
+        
+        println("Processed text: $processedText")
+        // 出力: Processed text: hello -> Kotlin world!
+    }
+    
+    // カスタム拡張関数の作成
+    fun String.customProcess(): String {
+        return this
+            .trim()
+            .uppercase()
+            .replace(" ", "_")
+    }
+    
+    fun demonstrateCustomExtensions() {
+        println("\n=== Custom Extensions ===")
+        
+        val sampleText = "  hello world  "
+        val processed = sampleText.customProcess()
+        
+        println("Original: '$sampleText'")
+        // 出力: Original: '  hello world  '
+        println("Processed: '$processed'")
+        // 出力: Processed: 'HELLO_WORLD'
+        
+        // 複数の拡張関数の組み合わせ
+        val texts = listOf("  first  ", "  second  ", "  third  ")
+        val allProcessed = texts.map { it.customProcess() }
+        
+        println("All processed: $allProcessed")
+        // 出力: All processed: [FIRST_, SECOND_, THIRD_]
+    }
+}
+
+fun main() {
+    val example = LibraryIntegrationExample()
+    example.demonstrateIntegration()
+    example.demonstrateCustomExtensions()
+}
+</code></pre>
+
+      <h3>PHPとの違い（ライブラリの統合）</h3>
+      <ul>
+        <li><strong>APIの一貫性</strong>: Kotlin は標準ライブラリとの一貫したAPI、PHP はライブラリ間のAPI一貫性が限定的</li>
+        <li><strong>拡張関数</strong>: Kotlin は拡張関数で既存クラスを拡張、PHP はトレイトや継承で機能を拡張</li>
+        <li><strong>メソッドチェーン</strong>: Kotlin は自然なメソッドチェーン、PHP はメソッドチェーンが限定的</li>
+      </ul>
+
+      <h2>6. 実践的なライブラリ使用（段階4）</h2>
+      <p>実際のアプリケーションでライブラリを活用する方法を見てみましょう。</p>
+
+      <pre class="code"><code>// 実践的なライブラリ使用例
+class PracticalLibraryUsage {
+    
+    // データ処理パイプライン
+    fun processUserData(users: List<String>): Map<String, Int> {
+        return users
+            .filter { it.isNotBlank() }
+            .map { it.trim() }
+            .filter { it.length > 2 }
+            .groupBy { it.first().uppercase() }
+            .mapValues { it.value.size }
+    }
+    
+    // 設定管理
+    fun loadConfiguration(): Map<String, Any> {
+        // 実際のアプリケーションでは設定ファイルから読み込み
+        return mapOf(
+            "database.url" to "localhost:3306",
+            "database.name" to "myapp",
+            "app.debug" to true,
+            "app.timeout" to 30
+        )
+    }
+    
+    // ログ処理
+    fun processLogs(logs: List<String>): Map<String, List<String>> {
+        return logs
+            .filter { it.isNotBlank() }
+            .map { it.trim() }
+            .groupBy { log ->
+                when {
+                    log.contains("ERROR") -> "ERROR"
+                    log.contains("WARNING") -> "WARNING"
+                    log.contains("INFO") -> "INFO"
+                    else -> "OTHER"
+                }
+            }
+    }
+    
+    // データ検証
+    fun validateData(data: Map<String, Any>): Map<String, Boolean> {
+        return data.mapValues { (key, value) ->
+            when (key) {
+                "database.url" -> value is String && value.toString().contains(":")
+                "database.name" -> value is String && value.toString().isNotBlank()
+                "app.debug" -> value is Boolean
+                "app.timeout" -> value is Number && value.toString().toIntOrNull()?.let { it > 0 } == true
+                else -> false
+            }
+        }
+    }
+}
+
+fun main() {
+    val libraryUsage = PracticalLibraryUsage()
+    
+    // ユーザーデータの処理
+    println("=== User Data Processing ===")
+    val users = listOf("  alice  ", "  bob  ", "  charlie  ", "", "  david  ")
+    val userStats = libraryUsage.processUserData(users)
+    println("User statistics: $userStats")
+    // 出力: User statistics: {A=1, B=1, C=1, D=1}
+    
+    // 設定の読み込みと検証
+    println("\n=== Configuration Processing ===")
+    val config = libraryUsage.loadConfiguration()
+    val validation = libraryUsage.validateData(config)
+    
+    println("Configuration: $config")
+    // 出力: Configuration: {database.url=localhost:3306, database.name=myapp, app.debug=true, app.timeout=30}
+    println("Validation: $validation")
+    // 出力: Validation: {database.url=true, database.name=true, app.debug=true, app.timeout=true}
+    
+    // ログの処理
+    println("\n=== Log Processing ===")
+    val logs = listOf(
+        "INFO: Application started",
+        "WARNING: Configuration file not found",
+        "ERROR: Database connection failed",
+        "INFO: User login successful",
+        "ERROR: File not found"
+    )
+    
+    val logStats = libraryUsage.processLogs(logs)
+    logStats.forEach { (level, messages) ->
+        println("$level (${messages.size}):")
+        // 出力例:
+        // ERROR (2):
+        // WARNING (1):
+        // INFO (2):
+        messages.forEach { message ->
+            println("  $message")
+            // 出力例:
+            //   INFO: Application started
+            //   WARNING: Configuration file not found
+            //   ERROR: Database connection failed
+            //   INFO: User login successful
+            //   ERROR: File not found
+        }
+    }
+}
+</code></pre>
+
+      <h3>PHPとの違い（実践的なライブラリ使用）</h3>
+      <ul>
+        <li><strong>データ処理パイプライン</strong>: Kotlin は自然なデータ処理パイプライン、PHP は配列関数の組み合わせ</li>
+        <li><strong>型安全</strong>: Kotlin は型安全なデータ処理、PHP は動的型のデータ処理</li>
+        <li><strong>メソッドチェーン</strong>: Kotlin は自然なメソッドチェーン、PHP はメソッドチェーンが限定的</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たすライブラリ使用システムを作成してください：</p>
+      <ul>
+        <li>商品データの処理システム <code>ProductProcessor</code></li>
+        <li>標準ライブラリの活用</li>
+        <li>カスタム拡張関数の作成</li>
+        <li>データ検証と変換</li>
+        <li>統計情報の生成</li>
+      </ul>
+      <pre class="code"><code>// ここにコードを書いてください
+
+fun main() {
+    val processor = ProductProcessor()
+    
+    // 商品データの処理
+    val products = listOf(
+        "Laptop,999.99,10",
+        "Mouse,29.99,50",
+        "Keyboard,79.99,25",
+        "Monitor,299.99,5"
+    )
+    
+    val processedData = processor.processProducts(products)
+    processor.displayResults(processedData)
+}
+</code></pre>
+      <details class="solution">
+        <summary>解答例を表示</summary>
+        <pre class="code"><code>data class Product(
+    val name: String,
+    val price: Double,
+    val stock: Int
+)
+
+class ProductProcessor {
+    
+    // 商品データの処理
+    fun processProducts(rawData: List<String>): List<Product> {
+        return rawData
+            .filter { it.isNotBlank() }
+            .mapNotNull { line ->
+                try {
+                    val parts = line.split(",")
+                    if (parts.size == 3) {
+                        val name = parts[0].trim()
+                        val price = parts[1].trim().toDoubleOrNull()
+                        val stock = parts[2].trim().toIntOrNull()
+                        
+                        if (price != null && stock != null && name.isNotBlank()) {
+                            Product(name, price, stock)
+                        } else null
+                    } else null
+                } catch (e: Exception) {
+                    null
+                }
+            }
+    }
+    
+    // 統計情報の生成
+    fun generateStatistics(products: List<Product>): Map<String, Any> {
+        if (products.isEmpty()) return emptyMap()
+        
+        return mapOf(
+            "totalProducts" to products.size,
+            "totalValue" to products.sumOf { it.price * it.stock },
+            "averagePrice" to products.map { it.price }.average(),
+            "totalStock" to products.sumOf { it.stock },
+            "priceRange" to mapOf(
+                "min" to products.minOf { it.price },
+                "max" to products.maxOf { it.price }
+            ),
+            "stockRange" to mapOf(
+                "min" to products.minOf { it.stock },
+                "max" to products.maxOf { it.stock }
+            )
+        )
+    }
+    
+    // 商品の分類
+    fun categorizeProducts(products: List<Product>): Map<String, List<Product>> {
+        return products.groupBy { product ->
+            when {
+                product.price >= 500 -> "High-end"
+                product.price >= 100 -> "Mid-range"
+                else -> "Budget"
+            }
+        }
+    }
+    
+    // 在庫警告の生成
+    fun generateStockWarnings(products: List<Product>, threshold: Int = 10): List<String> {
+        return products
+            .filter { it.stock <= threshold }
+            .map { "Low stock warning: ${it.name} (${it.stock} units)" }
+    }
+    
+    // 結果の表示
+    fun displayResults(products: List<Product>) {
+        if (products.isEmpty()) {
+            println("No products to process")
+            return
+        }
+        
+        println("=== Product Processing Results ===")
+        println("Total products: ${products.size}")
+        // 出力: Total products: 4
+        
+        // 商品一覧
+        println("\n=== Product List ===")
+        products.forEach { product ->
+            println("${product.name}: $${product.price} (${product.stock} units)")
+            // 出力例:
+            // Laptop: $999.99 (10 units)
+            // Mouse: $29.99 (50 units)
+            // Keyboard: $79.99 (25 units)
+            // Monitor: $299.99 (5 units)
+        }
+        
+        // 統計情報
+        println("\n=== Statistics ===")
+        val stats = generateStatistics(products)
+        stats.forEach { (key, value) ->
+            when (value) {
+                is Map<*, *> -> {
+                    println("$key:")
+                    value.forEach { (subKey, subValue) ->
+                        println("  $subKey: $subValue")
+                    }
+                }
+                else -> println("$key: $value")
+            }
+        }
+        // 出力例:
+        // totalProducts: 4
+        // totalValue: 1409.96
+        // averagePrice: 349.99
+        // totalStock: 90
+        // priceRange:
+        //   min: 29.99
+        //   max: 999.99
+        // stockRange:
+        //   min: 5
+        //   max: 50
+        
+        // 商品分類
+        println("\n=== Product Categories ===")
+        val categories = categorizeProducts(products)
+        categories.forEach { (category, categoryProducts) ->
+            println("$category (${categoryProducts.size} products):")
+            categoryProducts.forEach { product ->
+                println("  ${product.name}: $${product.price}")
+            }
+        }
+        // 出力例:
+        // High-end (1 products):
+        //   Laptop: $999.99
+        // Mid-range (2 products):
+        //   Monitor: $299.99
+        //   Keyboard: $79.99
+        // Budget (1 products):
+        //   Mouse: $29.99
+        
+        // 在庫警告
+        println("\n=== Stock Warnings ===")
+        val warnings = generateStockWarnings(products, 15)
+        if (warnings.isNotEmpty()) {
+            warnings.forEach { warning ->
+                println("⚠️  $warning")
+            }
+        } else {
+            println("No stock warnings")
+        }
+        // 出力例:
+        // ⚠️  Low stock warning: Laptop (10 units)
+        // ⚠️  Low stock warning: Monitor (5 units)
+    }
+}
+
+// カスタム拡張関数
+fun String.toProductOrNull(): Product? {
+    return try {
+        val parts = this.split(",")
+        if (parts.size == 3) {
+            val name = parts[0].trim()
+            val price = parts[1].trim().toDoubleOrNull()
+            val stock = parts[2].trim().toIntOrNull()
+            
+            if (price != null && stock != null && name.isNotBlank()) {
+                Product(name, price, stock)
+            } else null
+        } else null
+    } catch (e: Exception) {
+        null
+    }
+}
+
+fun List<String>.parseProducts(): List<Product> {
+    return this.mapNotNull { it.toProductOrNull() }
+}
+
+fun main() {
+    val processor = ProductProcessor()
+    
+    // 商品データの処理
+    val products = listOf(
+        "Laptop,999.99,10",
+        "Mouse,29.99,50",
+        "Keyboard,79.99,25",
+        "Monitor,299.99,5",
+        "Headphones,149.99,15",
+        "Webcam,89.99,30"
+    )
+    
+    // 標準的な処理
+    val processedData = processor.processProducts(products)
+    processor.displayResults(processedData)
+    
+    println("\n" + "=".repeat(50))
+    // 出力: ==================================================
+    println("Using custom extensions:")
+    // 出力: Using custom extensions:
+    
+    // カスタム拡張関数を使用
+    val parsedProducts = products.parseProducts()
+    processor.displayResults(parsedProducts)
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-intermediate-libraries-apis.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Intermediate: Libraries and APIs</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>Kotlinのライブラリシステムは、拡張関数ベースのAPI設計により、既存のJavaライブラリをKotlinらしく使用できるようにしています。段階的に学習することで、効率的で保守性の高いコードを書くことができます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: 拡張関数ベースのAPI設計、型安全なライブラリシステム</li>
+        <li><strong>標準ライブラリ</strong>: コレクション操作、文字列処理、数学関数、時間処理</li>
+        <li><strong>Kotlinライブラリ</strong>: kotlinx-datetime、kotlinx-coroutinesなどの専門ライブラリ</li>
+        <li><strong>Opt-in API</strong>: 実験的機能の使用制御、カスタムOpt-inアノテーション</li>
+        <li><strong>ライブラリの統合</strong>: 標準ライブラリとの一貫したAPI、カスタム拡張関数</li>
+        <li><strong>実践的なライブラリ使用</strong>: データ処理パイプライン、設定管理、ログ処理</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>API設計</strong>: Kotlinは拡張関数ベースのAPI、PHPはグローバル関数や静的メソッド</li>
+        <li><strong>ライブラリの豊富さ</strong>: Kotlinは豊富な公式ライブラリ、PHPはComposerでサードパーティライブラリ</li>
+        <li><strong>型安全</strong>: Kotlinは型安全なライブラリAPI、PHPは動的型のライブラリAPI</li>
+        <li><strong>Opt-in API</strong>: KotlinはOpt-in APIで実験的機能の使用を制御、PHPはOpt-in APIが存在しない</li>
+        <li><strong>APIの一貫性</strong>: Kotlinは標準ライブラリとの一貫したAPI、PHPはライブラリ間のAPI一貫性が限定的</li>
+        <li><strong>メソッドチェーン</strong>: Kotlinは自然なメソッドチェーン、PHPはメソッドチェーンが限定的</li>
+        <li><strong>開発効率</strong>: Kotlinは統合されたライブラリシステムで開発効率が向上、PHPはライブラリ間の統合が限定的</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>ライブラリシステムの概念を理解したら、次は実際のプロジェクトでKotlinとSpring Bootを活用してWeb APIを構築しましょう。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./intermediate-null-safety.html">← 前へ: Null safety</a>
+        <a class="next" href="./next-steps.html">次へ: 次のステップ →</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><small>原典は Kotlin 公式ドキュメントをご確認ください。</small></div>
+    </footer>
+  </body>
+  </html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scope functions | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container content">
+      <h1>Scope functions</h1>
+      <p class="lede">let / run / apply / also / with の使い分けを、<strong>返り値</strong>と<strong>レシーバ参照</strong>の2軸で整理します。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>スコープとは、変数やオブジェクトが参照できる範囲のことです。Kotlin には、あるオブジェクトの周りに一時的なスコープを作って処理を実行できる <strong>スコープ関数</strong> があり、対象を <code>this</code> または <code>it</code> で参照しつつ、<strong>オブジェクト自体</strong> もしくは <strong>ラムダの結果</strong> を返します。</p>
+
+      <pre class="code"><code>data class User(var name: String, var age: Int)
+
+fun main() {
+    val u = User("Mary", 20)
+    val len = u.let { it.name.length }  // it を使って結果を返す
+    val result = u.run { "$name:$age" } // this を使って結果を返す
+    u.apply { age++ }                    // this を使ってレシーバを返す
+    u.also { println(it) }               // it を使ってレシーバを返す
+    // 出力: User(name=Mary, age=21)
+    with(u) { println(name) }            // レシーバ外呼び
+    // 出力: Mary
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>スコープ関数の存在</strong>: Kotlin は言語レベルでスコープ関数を提供、PHP は同等の機能が標準で存在しない</li>
+        <li><strong>レシーバ参照</strong>: Kotlin は <code>this</code> と <code>it</code> で明確な区別、PHP は <code>use</code> でクロージャの変数キャプチャ</li>
+        <li><strong>戻り値の制御</strong>: Kotlin は関数ごとに戻り値が明確、PHP は手動で戻り値を制御</li>
+      </ul>
+
+      <h2>2. Let - null安全な処理（段階2）</h2>
+      <p><code>let</code> は null チェックと相性がよく、非 null のときにだけ続きの処理を行い、その計算結果を返します。</p>
+      <pre class="code"><code>fun sendNotification(recipientAddress: String): String {
+    println("Yo $recipientAddress!")
+    return "Notification sent!"
+}
+
+fun getNextAddress(): String? {
+    return "sebastian@jetbrains.com"
+}
+
+fun main() {
+    val address: String? = getNextAddress()
+    val confirm = address?.let { sendNotification(it) }
+    println(confirm) // 出力: "Notification sent!"
+}
+</code></pre>
+
+      <h3>PHPとの違い（Let）</h3>
+      <ul>
+        <li><strong>null安全演算子</strong>: Kotlin は <code>?.let</code> で安全なnull処理、PHP は <code>?-></code> や <code>??</code> で代替</li>
+        <li><strong>スコープ内処理</strong>: Kotlin は <code>let</code> 内で安全に処理、PHP は明示的なnullチェックが必要</li>
+        <li><strong>戻り値の型</strong>: Kotlin は <code>let</code> の戻り値が明確、PHP は手動で戻り値を管理</li>
+      </ul>
+
+      <h2>3. Apply - オブジェクト初期化（段階2）</h2>
+      <p><code>apply</code> は <strong>レシーバ自身</strong> を返すため、生成直後の初期化や構成に向きます。</p>
+      <pre class="code"><code>class Client() {
+    var token: String? = null
+    fun connect() = println("connected!")
+    fun authenticate() = println("authenticated!")
+    fun getData(): String = "Mock data"
+}
+
+val client = Client().apply {
+    token = "asdf"
+    connect()
+    authenticate()
+}
+
+fun main() {
+    client.getData()
+}
+</code></pre>
+
+      <h3>PHPとの違い（Apply）</h3>
+      <ul>
+        <li><strong>メソッドチェーン</strong>: Kotlin は <code>apply</code> で自然な初期化チェーン、PHP は <code>return $this</code> パターン</li>
+        <li><strong>初期化パターン</strong>: Kotlin は <code>apply</code> で一括初期化、PHP はコンストラクタやセッターメソッド</li>
+        <li><strong>戻り値の一貫性</strong>: Kotlin は常にレシーバを返す、PHP は手動で戻り値を制御</li>
+      </ul>
+
+      <h2>4. Run - 結果計算（段階2）</h2>
+      <p><code>run</code> はレシーバの初期化と <strong>結果の算出</strong> を同時に行いたい場合に使います。返り値はラムダの評価結果です。</p>
+      <pre class="code"><code>val client2 = Client().apply { token = "asdf" }
+
+fun main() {
+    val result: String = client2.run {
+        connect()
+        authenticate()
+        getData()
+    }
+    println(result) // 出力: "Mock data"
+}
+</code></pre>
+
+      <h3>PHPとの違い（Run）</h3>
+      <ul>
+        <li><strong>結果計算</strong>: Kotlin は <code>run</code> で処理と結果取得を統合、PHP は処理と結果取得を分離</li>
+        <li><strong>スコープ内計算</strong>: Kotlin は <code>run</code> 内で複数処理を実行、PHP は関数内で順次実行</li>
+        <li><strong>戻り値の制御</strong>: Kotlin は最後の式が戻り値、PHP は明示的なreturn文</li>
+      </ul>
+
+      <h2>5. Also - 副作用処理（段階3）</h2>
+      <p><code>also</code> はレシーバ自身を返しつつ、副作用（ログやデバッグ）を差し込みたいときに便利です。レシーバは <code>it</code> で受け取ります。</p>
+      <pre class="code"><code>val medals = listOf("Gold", "Silver", "Bronze")
+val reversedLongUpper = medals
+    .map { it.uppercase() }
+    .also { println(it) }      // 出力: [GOLD, SILVER, BRONZE]
+    .filter { it.length > 4 }
+    .also { println(it) }      // 出力: [SILVER, BRONZE]
+    .reversed()
+println(reversedLongUpper)      // 出力: [BRONZE, SILVER]
+</code></pre>
+
+      <h3>PHPとの違い（Also）</h3>
+      <ul>
+        <li><strong>副作用の挿入</strong>: Kotlin は <code>also</code> で処理チェーンに副作用を挿入、PHP は <code>array_map</code> などで処理を分離</li>
+        <li><strong>デバッグ支援</strong>: Kotlin は <code>also</code> で中間結果を確認、PHP は <code>var_dump</code> や <code>print_r</code> で確認</li>
+        <li><strong>チェーンの維持</strong>: Kotlin は <code>also</code> でもチェーンを維持、PHP は戻り値を手動で管理</li>
+      </ul>
+
+      <h2>6. With - レシーバ外呼び出し（段階3）</h2>
+      <p><code>with</code> はレシーバを引数として受け取り、そのオブジェクトのコンテキストで処理を実行します。</p>
+      <pre class="code"><code>data class Person(var name: String, var age: Int)
+
+fun main() {
+    val person = Person("Alice", 25)
+    
+    with(person) {
+        println("Name: $name, Age: $age")
+        // 出力: Name: Alice, Age: 25
+        age += 1
+        println("After birthday: $age")
+        // 出力: After birthday: 26
+    }
+    
+    // レシーバ外での呼び出し
+    println("Final age: ${person.age}")
+    // 出力: Final age: 26
+}
+</code></pre>
+
+      <h3>PHPとの違い（With）</h3>
+      <ul>
+        <li><strong>レシーバコンテキスト</strong>: Kotlin は <code>with</code> で一時的なレシーバコンテキスト、PHP はオブジェクトのメソッド呼び出し</li>
+        <li><strong>スコープ内処理</strong>: Kotlin は <code>with</code> 内でレシーバのプロパティに直接アクセス、PHP は <code>$this-></code> で明示的アクセス</li>
+        <li><strong>戻り値の扱い</strong>: Kotlin は <code>with</code> の戻り値を活用可能、PHP は戻り値の活用が限定的</li>
+      </ul>
+
+      <h2>7. 使い分けの指針（段階4）</h2>
+      <p>各スコープ関数の使い分けを整理すると以下のようになります：</p>
+      
+      <table class="usage-table">
+        <thead>
+          <tr>
+            <th>関数</th>
+            <th>戻り値</th>
+            <th>レシーバ参照</th>
+            <th>主な用途</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>let</code></td>
+            <td>ラムダの結果</td>
+            <td><code>it</code></td>
+            <td>null安全な処理、結果変換</td>
+          </tr>
+          <tr>
+            <td><code>run</code></td>
+            <td>ラムダの結果</td>
+            <td><code>this</code></td>
+            <td>初期化と結果計算</td>
+          </tr>
+          <tr>
+            <td><code>apply</code></td>
+            <td>レシーバ自身</td>
+            <td><code>this</code></td>
+            <td>オブジェクト初期化</td>
+          </tr>
+          <tr>
+            <td><code>also</code></td>
+            <td>レシーバ自身</td>
+            <td><code>it</code></td>
+            <td>副作用処理、デバッグ</td>
+          </tr>
+          <tr>
+            <td><code>with</code></td>
+            <td>ラムダの結果</td>
+            <td><code>this</code></td>
+            <td>レシーバ外での処理</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>PHPとの違い（使い分け）</h3>
+      <ul>
+        <li><strong>関数の選択肢</strong>: Kotlin は5つのスコープ関数で用途別に選択、PHP は手動で処理を組み合わせ</li>
+        <li><strong>戻り値の制御</strong>: Kotlin は関数ごとに戻り値が明確、PHP は手動で戻り値を管理</li>
+        <li><strong>コードの可読性</strong>: Kotlin は意図が明確で読みやすいコード、PHP は処理の流れを追跡しにくい</li>
+      </ul>
+
+      <h2>8. 実践的な組み合わせ例（段階4）</h2>
+      <pre class="code"><code>data class User(
+    var name: String = "",
+    var email: String = "",
+    var age: Int = 0
+)
+
+fun createUser(): User? {
+    // ユーザー作成のシミュレーション
+    return if (Math.random() > 0.5) User() else null
+}
+
+fun main() {
+    val user = createUser()?.apply {
+        name = "John Doe"
+        email = "john@example.com"
+        age = 30
+    }?.also {
+        println("Created user: $it")
+    }?.let { user ->
+        "User ${user.name} (${user.age}) created successfully"
+    } ?: "Failed to create user"
+    
+    println(user)
+    // 出力例: User John Doe (30) created successfully または Failed to create user
+}
+</code></pre>
+
+      <h3>PHPとの違い（実践的組み合わせ）</h3>
+      <ul>
+        <li><strong>チェーンの自然さ</strong>: Kotlin はスコープ関数で自然なチェーン、PHP は手動でチェーンを構築</li>
+        <li><strong>null安全な処理</strong>: Kotlin は <code>?.</code> とスコープ関数で安全な処理、PHP は明示的なnullチェック</li>
+        <li><strong>コードの簡潔性</strong>: Kotlin は少ない行数で複雑な処理、PHP は複数行での処理</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たすコードを作成してください：</p>
+      <ul>
+        <li>ユーザーリストから特定の条件を満たすユーザーを抽出</li>
+        <li>抽出したユーザーの情報を整形して表示</li>
+        <li>スコープ関数を適切に組み合わせて使用</li>
+      </ul>
+      <pre class="code"><code>data class User(val name: String, val age: Int, val city: String)
+
+fun main() {
+    val users = listOf(
+        User("Alice", 25, "Tokyo"),
+        User("Bob", 30, "Osaka"),
+        User("Charlie", 35, "Tokyo"),
+        User("Diana", 28, "Kyoto")
+    )
+    
+    // ここにコードを書いてください
+    // 1. 東京在住のユーザーを抽出
+    // 2. 年齢順にソート
+    // 3. 名前と年齢を表示
+}
+</code></pre>
+      <details class="solution">
+        <summary>解答例を表示</summary>
+        <pre class="code"><code>data class User(val name: String, val age: Int, val city: String)
+
+fun main() {
+    val users = listOf(
+        User("Alice", 25, "Tokyo"),
+        User("Bob", 30, "Osaka"),
+        User("Charlie", 35, "Tokyo"),
+        User("Diana", 28, "Kyoto")
+    )
+    
+    users
+        .filter { it.city == "Tokyo" }
+        .sortedBy { it.age }
+        .also { println("Found ${it.size} users in Tokyo:") }
+        // 出力: Found 2 users in Tokyo:
+        .forEach { user ->
+            with(user) {
+                println("$name ($age years old)")
+                // 出力:
+                // Alice (25 years old)
+                // Charlie (35 years old)
+            }
+        }
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-intermediate-scope-functions.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Intermediate: Scope functions</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>スコープ関数は、Kotlinの強力な機能の一つで、オブジェクトの操作を効率的かつ読みやすく行うことができます。段階的に学習することで、適切な使い分けを理解できます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: スコープ関数の目的と基本的な動作を理解</li>
+        <li><strong>個別の関数</strong>: let、apply、run、also、withの特徴と使い方を習得</li>
+        <li><strong>使い分け</strong>: 戻り値とレシーバ参照の2軸での選択基準を把握</li>
+        <li><strong>実践的活用</strong>: 複数のスコープ関数を組み合わせた効果的な使用方法</li>
+        <li><strong>パフォーマンス</strong>: 各関数の特性を理解した最適な選択</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>言語機能の充実度</strong>: Kotlinは5つのスコープ関数を標準提供、PHPは同等機能が標準で存在しない</li>
+        <li><strong>コードの可読性</strong>: Kotlinは意図が明確で読みやすいコード、PHPは処理の流れを追跡しにくい</li>
+        <li><strong>null安全な処理</strong>: Kotlinはスコープ関数とnull安全演算子の組み合わせ、PHPは明示的なnullチェック</li>
+        <li><strong>メソッドチェーン</strong>: Kotlinは自然で安全なチェーン構築、PHPは手動での戻り値管理</li>
+        <li><strong>開発効率</strong>: Kotlinは少ない行数で複雑な処理、PHPは複数行での処理</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>スコープ関数の使い分けを理解したら、次はラムダ式とレシーバを組み合わせたDSL構築の方法を学びましょう。これにより、Kotlinの表現力の高さを実感できます。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./extension-functions.html">← 前へ: Extension functions</a>
+        <a class="next" href="./lambda-with-receiver.html">次へ: Lambda expressions with receiver →</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><small>原典は Kotlin 公式ドキュメントをご確認ください。</small></div>
+    </footer>
+  </body>
+  </html>

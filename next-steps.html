@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>次のステップ | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container content">
+      <h1>次のステップ: Kotlin + Spring Boot で Web API を作る</h1>
+      <p class="lede">Intermediate 修了後の実践ロードマップ。`docs/development-requirements.md` の要件を踏まえた構成です。</p>
+
+      <h2>環境と前提</h2>
+      <ul>
+        <li><strong>JDK</strong>: 17 固定</li>
+        <li><strong>言語/フレームワーク</strong>: Kotlin + Spring Boot（原則最新）</li>
+        <li><strong>DB</strong>: MySQL、<strong>DB アクセス</strong>: jOOQ</li>
+        <li><strong>テスト</strong>: JUnit</li>
+        <li><strong>設計</strong>: DDD + クリーンアーキテクチャ（エンティティ/値オブジェクト/リポジトリ/集約/ファクトリ、依存性逆転、レイヤ分割、単一責任）</li>
+        <li><strong>機密情報</strong>: パラメーターストア（AWS）で管理</li>
+      </ul>
+
+      <h2>推奨プロジェクト構成（DDD + クリーンアーキテクチャ）</h2>
+      <pre class="code"><code>app/
+  api/            // Web 層 (Spring MVC Controller)
+  application/    // UseCase 層
+  domain/         // Entity/Value/Repository IF/Aggregate/Factory
+  infrastructure/ // Repository 実装 (jOOQ), 外部 I/O
+  config/         // Spring 設定
+  test/           // JUnit
+</code></pre>
+
+      <h2>着手順序</h2>
+      <ol>
+        <li>ドメインモデル定義（エンティティ/値オブジェクト/集約境界）</li>
+        <li>アプリケーションサービス（UseCase）でユースケース単位の入出力を決定</li>
+        <li>リポジトリ IF を定義 → jOOQ を用いた実装をインフラ層で提供</li>
+        <li>API 層で REST エンドポイントを公開（Spring MVC）</li>
+        <li>JUnit によるユニットテスト（ドメインはピュアに、インフラはテストダブル併用）</li>
+      </ol>
+
+      <h2>最小のコントローラ例</h2>
+      <pre class="code"><code>// build.gradle.kts で spring-boot-starter-web, jooq 等を追加
+// Kotlin 17, Spring Boot 最新を前提
+
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+class HealthController {
+    @GetMapping("/health")
+    fun health(): Map<String, String> = mapOf("status" to "ok")
+}
+</code></pre>
+
+      <h2>実装演習: TODO API（CRUD）</h2>
+      <ol>
+        <li>ドメイン: `Todo(id, title, completed)` を値オブジェクト/エンティティで設計</li>
+        <li>UseCase: `CreateTodo`, `ListTodos`, `CompleteTodo` を定義</li>
+        <li>Repository IF: `TodoRepository` を domain に定義し、infra で jOOQ 実装</li>
+        <li>Web: `POST /todos`, `GET /todos`, `POST /todos/{id}/complete`</li>
+        <li>テスト: UseCase を中心に JUnit（DB はテストダブル or Testcontainers）</li>
+      </ol>
+
+      <h2>ビルド設定（抜粋）</h2>
+      <pre class="code"><code>// build.gradle.kts
+plugins {
+    id("org.springframework.boot") version "3.3.0"
+    id("io.spring.dependency-management") version "1.1.5"
+    kotlin("jvm") version "1.9.24"
+    kotlin("plugin.spring") version "1.9.24"
+}
+
+java { sourceCompatibility = JavaVersion.VERSION_17 }
+
+dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.jooq:jooq")
+    runtimeOnly("com.mysql:mysql-connector-j")
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
+}
+</code></pre>
+
+      <h2>セキュアな設定/機密情報</h2>
+      <p>AWS パラメーターストアからの読み込み戦略を採用（`docs/development-requirements.md`）。ローカルは `.env` → CI/CD で差し替え。</p>
+
+      <h2>品質とレビュー</h2>
+      <ul>
+        <li>Pull Request ベースでコードレビューを必ず実施</li>
+        <li>ユニットテストの検証スクリプトを整備（`docs/unittest.md` 参照）</li>
+      </ul>
+
+      <h2>次の学習リソース</h2>
+      <ul>
+        <li>Spring Boot 公式ガイド</li>
+        <li>jOOQ ドキュメント</li>
+        <li>DDD/クリーンアーキテクチャ解説（`docs/ddd.md`, `docs/usecase.md` など）</li>
+      </ul>
+
+      <div class="refs-inline">
+        <a href="./docs/development-requirements.md" target="_blank" rel="noreferrer">参照: 開発要件</a>
+      </div>
+
+      <nav class="pager">
+        <a class="prev" href="./libraries-and-apis.html">← 前へ: Libraries and APIs</a>
+        <a class="next" href="./index.html">トップへ戻る</a>
+      </nav>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <small>要件は `docs/` 配下の資料に基づきます。</small>
+      </div>
+    </footer>
+  </body>
+  </html>

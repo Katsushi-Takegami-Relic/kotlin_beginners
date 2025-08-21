@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Control flow | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container content">
+      <h1>Control flow</h1>
+      <p class="lede">Kotlinの制御構文（if、when、for、while）の基本概念と使用方法を学びます。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>Kotlinの制御構文は、プログラムの実行フローを制御するための重要な機能です。JavaやPHPと似た構文を持ちますが、Kotlinらしい特徴があります。</p>
+
+      <pre class="code"><code>// 基本的な制御構文の例
+fun main() {
+    val number = 42
+    
+    // if文
+    if (number > 0) {
+        println("Positive number")
+        // 出力: Positive number
+    } else if (number < 0) {
+        println("Negative number")
+    } else {
+        println("Zero")
+    }
+    
+    // when文
+    when (number) {
+        0 -> println("Zero")
+        1 -> println("One")
+        in 2..10 -> println("Small number")
+        else -> println("Large number")
+        // 出力: Large number
+    }
+    
+    // for文
+    for (i in 1..5) {
+        println("Count: $i")
+        // 出力:
+        // Count: 1
+        // Count: 2
+        // Count: 3
+        // Count: 4
+        // Count: 5
+    }
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>制御構文の概念</strong>: Kotlin は式として使用可能な制御構文、PHP は文として使用する制御構文</li>
+        <li><strong>型安全性</strong>: Kotlin はコンパイル時に型チェック、PHP は実行時に型チェック</li>
+        <li><strong>式の評価</strong>: Kotlin は制御構文が値を返す、PHP は制御構文が値を返さない</li>
+      </ul>
+
+      <h2>2. if式（段階2）</h2>
+      <p>Kotlinのif文は式として使用でき、値を返すことができます。これにより、三項演算子のような使い方が可能です。</p>
+      <pre class="code"><code>fun main() {
+    val number = 42
+    
+    // if文を式として使用
+    val result = if (number > 0) {
+        "Positive"
+    } else if (number < 0) {
+        "Negative"
+    } else {
+        "Zero"
+    }
+    println("Result: $result")
+    // 出力: Result: Positive
+    
+    // より簡潔な書き方
+    val status = if (number > 0) "Positive" else "Non-positive"
+    println("Status: $status")
+    // 出力: Status: Positive
+    
+    // 複雑な条件での使用
+    val grade = if (number >= 90) {
+        "A"
+    } else if (number >= 80) {
+        "B"
+    } else if (number >= 70) {
+        "C"
+    } else if (number >= 60) {
+        "D"
+    } else {
+        "F"
+    }
+    println("Grade: $grade")
+    // 出力: Grade: F
+    
+    // 関数内での使用
+    val maxNumber = getMaxNumber(10, 20)
+    println("Max number: $maxNumber")
+    // 出力: Max number: 20
+}
+
+fun getMaxNumber(a: Int, b: Int): Int {
+    return if (a > b) a else b
+}
+
+// より簡潔な書き方
+fun getMaxNumber2(a: Int, b: Int) = if (a > b) a else b
+</code></pre>
+
+      <h3>PHPとの違い（if式）</h3>
+      <ul>
+        <li><strong>式としての使用</strong>: Kotlin は <code>if</code> が式として値を返す、PHP は <code>if</code> が文として値を返さない</li>
+        <li><strong>三項演算子</strong>: Kotlin は <code>if-else</code> で三項演算子の代替、PHP は <code>? :</code> で三項演算子</li>
+        <li><strong>戻り値</strong>: Kotlin は <code>if</code> の最後の式が戻り値、PHP は明示的な <code>return</code> が必要</li>
+        <li><strong>型推論</strong>: Kotlin は <code>if</code> の戻り値の型を自動推論、PHP は型の明示が必要</li>
+      </ul>
+
+      <h2>3. when式（段階2）</h2>
+      <p>when式は、Kotlinの強力な分岐処理機能です。switch文よりも柔軟で、様々な条件を表現できます。</p>
+      <pre class="code"><code>fun main() {
+    val day = "Monday"
+    
+    // 基本的なwhen式
+    val message = when (day) {
+        "Monday" -> "Start of the week"
+        "Tuesday" -> "Second day"
+        "Wednesday" -> "Middle of the week"
+        "Thursday" -> "Almost weekend"
+        "Friday" -> "TGIF!"
+        "Saturday", "Sunday" -> "Weekend!"
+        else -> "Unknown day"
+    }
+    println("Message: $message")
+    // 出力: Message: Start of the week
+    
+    // 範囲での条件
+    val number = 15
+    val category = when (number) {
+        in 1..10 -> "Small"
+        in 11..50 -> "Medium"
+        in 51..100 -> "Large"
+        else -> "Very large"
+    }
+    println("Category: $category")
+    // 出力: Category: Medium
+    
+    // 複数の条件
+    val score = 85
+    val grade = when {
+        score >= 90 -> "A"
+        score >= 80 -> "B"
+        score >= 70 -> "C"
+        score >= 60 -> "D"
+        else -> "F"
+    }
+    println("Grade: $grade")
+    // 出力: Grade: B
+    
+    // 型チェック
+    val value: Any = "Hello"
+    val result = when (value) {
+        is String -> "String with length ${value.length}"
+        is Int -> "Integer: $value"
+        is Boolean -> "Boolean: $value"
+        else -> "Unknown type"
+    }
+    println("Result: $result")
+    // 出力: Result: String with length 5
+    
+    // 関数呼び出し
+    val response = getResponse("admin")
+    println("Response: $response")
+    // 出力: Response: Full access granted
+}
+
+fun getResponse(role: String): String {
+    return when (role) {
+        "admin" -> "Full access granted"
+        "user" -> "Standard access granted"
+        "guest" -> "Limited access granted"
+        else -> "Access denied"
+    }
+}
+</code></pre>
+
+      <h3>PHPとの違い（when式）</h3>
+      <ul>
+        <li><strong>when式の存在</strong>: Kotlin は <code>when</code> 式で強力な分岐処理、PHP は <code>switch</code> 文で分岐処理</li>
+        <li><strong>式としての使用</strong>: Kotlin は <code>when</code> が式として値を返す、PHP は <code>switch</code> が文として値を返さない</li>
+        <li><strong>範囲条件</strong>: Kotlin は <code>in</code> で範囲条件、PHP は <code>case</code> で個別の値</li>
+        <li><strong>型チェック</strong>: Kotlin は <code>is</code> で型チェック、PHP は <code>instanceof</code> で型チェック</li>
+        <li><strong>複数条件</strong>: Kotlin は <code>when</code> で複数条件、PHP は <code>switch</code> で単一条件</li>
+      </ul>
+
+      <h2>4. forループ（段階3）</h2>
+      <p>Kotlinのforループは、範囲、コレクション、配列など、様々なデータ構造を反復処理できます。</p>
+      <pre class="code"><code>fun main() {
+    // 範囲でのループ
+    println("=== Range Loops ===")
+    for (i in 1..5) {
+        print("$i ")
+    }
+    println()
+    // 出力: === Range Loops ===
+    // 1 2 3 4 5
+    
+    // 逆順のループ
+    for (i in 5 downTo 1) {
+        print("$i ")
+    }
+    println()
+    // 出力: 5 4 3 2 1
+    
+    // ステップ付きループ
+    for (i in 0..10 step 2) {
+        print("$i ")
+    }
+    println()
+    // 出力: 0 2 4 6 8 10
+    
+    // コレクションでのループ
+    println("\n=== Collection Loops ===")
+    val fruits = listOf("apple", "banana", "cherry", "date")
+    
+    for (fruit in fruits) {
+        println("Fruit: $fruit")
+    }
+    // 出力:
+    // === Collection Loops ===
+    // Fruit: apple
+    // Fruit: banana
+    // Fruit: cherry
+    // Fruit: date
+    
+    // インデックス付きループ
+    for ((index, fruit) in fruits.withIndex()) {
+        println("$index: $fruit")
+    }
+    // 出力:
+    // 0: apple
+    // 1: banana
+    // 2: cherry
+    // 3: date
+    
+    // 配列でのループ
+    println("\n=== Array Loops ===")
+    val numbers = intArrayOf(10, 20, 30, 40, 50)
+    
+    for (number in numbers) {
+        println("Number: $number")
+    }
+    // 出力:
+    // === Array Loops ===
+    // Number: 10
+    // Number: 20
+    // Number: 30
+    // Number: 40
+    // Number: 50
+    
+    // 範囲での条件付きループ
+    println("\n=== Conditional Loops ===")
+    for (i in 1..20) {
+        if (i % 3 == 0) {
+            print("$i ")
+        }
+    }
+    println()
+    // 出力:
+    // === Conditional Loops ===
+    // 3 6 9 12 15 18
+    
+    // 文字列でのループ
+    println("\n=== String Loops ===")
+    val text = "Kotlin"
+    for (char in text) {
+        println("Character: $char")
+    }
+    // 出力:
+    // === String Loops ===
+    // Character: K
+    // Character: o
+    // Character: t
+    // Character: l
+    // Character: i
+    // Character: n
+}
+</code></pre>
+
+      <h3>PHPとの違い（forループ）</h3>
+      <ul>
+        <li><strong>範囲ループ</strong>: Kotlin は <code>1..5</code> で範囲指定、PHP は <code>for ($i = 1; $i <= 5; $i++)</code> で範囲指定</li>
+        <li><strong>逆順ループ</strong>: Kotlin は <code>downTo</code> で逆順、PHP は <code>for ($i = 5; $i >= 1; $i--)</code> で逆順</li>
+        <li><strong>ステップ付きループ</strong>: Kotlin は <code>step</code> でステップ指定、PHP は <code>for ($i = 0; $i <= 10; $i += 2)</code> でステップ指定</li>
+        <li><strong>インデックス付きループ</strong>: Kotlin は <code>withIndex()</code> でインデックス付き、PHP は <code>foreach ($array as $index => $value)</code> でインデックス付き</li>
+        <li><strong>マップループ</strong>: Kotlin は <code>for ((key, value) in map)</code> でマップループ、PHP は <code>foreach ($map as $key => $value)</code> でマップループ</li>
+      </ul>
+
+      <h2>5. whileとdo-whileループ（段階3）</h2>
+      <p>whileとdo-whileループは、条件が満たされる間、繰り返し処理を実行します。</p>
+      <pre class="code"><code>fun main() {
+    // whileループ
+    println("=== While Loop ===")
+    var count = 0
+    while (count < 5) {
+        println("Count: $count")
+        count++
+    }
+    // 出力:
+    // === While Loop ===
+    // Count: 0
+    // Count: 1
+    // Count: 2
+    // Count: 3
+    // Count: 4
+    
+    // do-whileループ
+    println("\n=== Do-While Loop ===")
+    var number = 0
+    do {
+        println("Number: $number")
+        number++
+    } while (number < 3)
+    // 出力:
+    // === Do-While Loop ===
+    // Number: 0
+    // Number: 1
+    // Number: 2
+    
+    // 条件付きwhileループ
+    println("\n=== Conditional While Loop ===")
+    var randomNumber = 0
+    var attempts = 0
+    
+    while (randomNumber != 7 && attempts < 10) {
+        randomNumber = (1..10).random()
+        attempts++
+        println("Attempt $attempts: $randomNumber")
+    }
+    
+    if (randomNumber == 7) {
+        println("Found 7 in $attempts attempts!")
+        // 出力例: Found 7 in 3 attempts!
+    } else {
+        println("Could not find 7 in $attempts attempts")
+        // 出力例: Could not find 7 in 10 attempts
+    }
+    
+    // 無限ループとbreak
+    println("\n=== Infinite Loop with Break ===")
+    var i = 0
+    while (true) {
+        if (i >= 5) break
+        println("Infinite loop iteration: $i")
+        i++
+    }
+    // 出力:
+    // === Infinite Loop with Break ===
+    // Infinite loop iteration: 0
+    // Infinite loop iteration: 1
+    // Infinite loop iteration: 2
+    // Infinite loop iteration: 3
+    // Infinite loop iteration: 4
+    
+    // continueの使用
+    println("\n=== Continue Example ===")
+    var j = 0
+    while (j < 10) {
+        j++
+        if (j % 2 == 0) continue
+        println("Odd number: $j")
+    }
+    // 出力:
+    // === Continue Example ===
+    // Odd number: 1
+    // Odd number: 3
+    // Odd number: 5
+    // Odd number: 7
+    // Odd number: 9
+}
+</code></pre>
+
+      <h3>PHPとの違い（whileとdo-whileループ）</h3>
+      <ul>
+        <li><strong>whileループ</strong>: Kotlin と PHP は <code>while</code> の構文が類似</li>
+        <li><strong>do-whileループ</strong>: Kotlin と PHP は <code>do-while</code> の構文が類似</li>
+        <li><strong>条件式</strong>: Kotlin は型安全な条件式、PHP は動的型の条件式</li>
+        <li><strong>break/continue</strong>: Kotlin と PHP は <code>break</code>、<code>continue</code> の構文が類似</li>
+        <li><strong>無限ループ</strong>: Kotlin は <code>while (true)</code> で無限ループ、PHP も <code>while (true)</code> で無限ループ</li>
+      </ul>
+
+      <h2>6. 制御構文の組み合わせ（段階4）</h2>
+      <p>制御構文を組み合わせることで、より複雑な処理を実現できます。</p>
+      <pre class="code"><code>// 制御構文の組み合わせ例
+class ControlFlowExamples {
+    
+    // 数値の分類
+    fun classifyNumber(number: Int): String {
+        return when {
+            number < 0 -> "Negative"
+            number == 0 -> "Zero"
+            number % 2 == 0 -> "Positive Even"
+            else -> "Positive Odd"
+        }
+    }
+    
+    // 配列の処理
+    fun processArray(numbers: List<Int>): Map<String, List<Int>> {
+        val result = mutableMapOf<String, MutableList<Int>>()
+        
+        for (number in numbers) {
+            val category = classifyNumber(number)
+            if (!result.containsKey(category)) {
+                result[category] = mutableListOf()
+            }
+            result[category]?.add(number)
+        }
+        
+        return result
+    }
+    
+    // 条件付きループ処理
+    fun findFirstMatch(numbers: List<Int>, condition: (Int) -> Boolean): Int? {
+        for (number in numbers) {
+            if (condition(number)) {
+                return number
+            }
+        }
+        return null
+    }
+    
+    // 複雑な条件分岐
+    fun evaluateGrade(score: Int, attendance: Int): String {
+        return when {
+            score >= 90 && attendance >= 90 -> "A+"
+            score >= 90 -> "A"
+            score >= 80 && attendance >= 80 -> "B+"
+            score >= 80 -> "B"
+            score >= 70 && attendance >= 70 -> "C+"
+            score >= 70 -> "C"
+            score >= 60 -> "D"
+            else -> "F"
+        }
+    }
+    
+    // ネストしたループ
+    fun generateMultiplicationTable(max: Int): String {
+        val result = StringBuilder()
+        
+        for (i in 1..max) {
+            for (j in 1..max) {
+                val product = i * j
+                result.append("${String.format("%2d", product)} ")
+            }
+            result.appendLine()
+        }
+        
+        return result.toString()
+    }
+    
+    // 条件付き処理の連鎖
+    fun processUserInput(input: String): String {
+        return when {
+            input.isEmpty() -> "Empty input"
+            input.length < 3 -> "Too short"
+            input.length > 20 -> "Too long"
+            input.all { it.isLetter() } -> "Alphabetic: ${input.uppercase()}"
+            input.all { it.isDigit() } -> "Numeric: ${input.toIntOrNull()?.let { it * 2 } ?: 0}"
+            else -> "Mixed: ${input.reversed()}"
+        }
+    }
+}
+
+fun main() {
+    val examples = ControlFlowExamples()
+    
+    // 数値の分類
+    println("=== Number Classification ===")
+    val numbers = listOf(-5, 0, 2, 3, 8, 15)
+    numbers.forEach { number ->
+        println("$number: ${examples.classifyNumber(number)}")
+    }
+    // 出力:
+    // === Number Classification ===
+    // -5: Negative
+    // 0: Zero
+    // 2: Positive Even
+    // 3: Positive Odd
+    // 8: Positive Even
+    // 15: Positive Odd
+    
+    // 配列の処理
+    println("\n=== Array Processing ===")
+    val processed = examples.processArray(numbers)
+    processed.forEach { (category, nums) ->
+        println("$category: $nums")
+    }
+    // 出力:
+    // === Array Processing ===
+    // Negative: [-5]
+    // Zero: [0]
+    // Positive Even: [2, 8]
+    // Positive Odd: [3, 15]
+    
+    // 条件付き検索
+    println("\n=== Conditional Search ===")
+    val firstEven = examples.findFirstMatch(numbers) { it % 2 == 0 }
+    val firstLarge = examples.findFirstMatch(numbers) { it > 10 }
+    
+    println("First even: $firstEven")
+    // 出力: First even: 2
+    println("First large (>10): $firstLarge")
+    // 出力: First large (>10): 15
+    
+    // 成績評価
+    println("\n=== Grade Evaluation ===")
+    val grades = listOf(
+        examples.evaluateGrade(95, 95),
+        examples.evaluateGrade(85, 75),
+        examples.evaluateGrade(75, 85),
+        examples.evaluateGrade(65, 90)
+    )
+    
+    grades.forEachIndexed { index, grade ->
+        println("Student ${index + 1}: $grade")
+    }
+    // 出力:
+    // === Grade Evaluation ===
+    // Student 1: A+
+    // Student 2: B
+    // Student 3: C
+    // Student 4: D
+    
+    // 九九表
+    println("\n=== Multiplication Table ===")
+    println(examples.generateMultiplicationTable(5))
+    // 出力:
+    // === Multiplication Table ===
+    //  1  2  3  4  5 
+    //  2  4  6  8 10 
+    //  3  6  9 12 15 
+    //  4  8 12 16 20 
+    //  5 10 15 20 25 
+    
+    // ユーザー入力処理
+    println("\n=== User Input Processing ===")
+    val inputs = listOf("", "hi", "hello", "123", "abc123", "abcdefghijklmnopqrstuvwxyz")
+    inputs.forEach { input ->
+        println("'$input' -> ${examples.processUserInput(input)}")
+    }
+    // 出力:
+    // === User Input Processing ===
+    // '' -> Empty input
+    // 'hi' -> Too short
+    // 'hello' -> Alphabetic: HELLO
+    // '123' -> Numeric: 246
+    // 'abc123' -> Mixed: 321cba
+    // 'abcdefghijklmnopqrstuvwxyz' -> Too long
+}
+</code></pre>
+
+      <h3>PHPとの違い（制御構文の組み合わせ）</h3>
+      <ul>
+        <li><strong>関数の戻り値</strong>: Kotlin は <code>when</code> 式で直接値を返す、PHP は明示的な <code>return</code> が必要</li>
+        <li><strong>型安全性</strong>: Kotlin は組み合わせた制御構文でも型安全、PHP は動的型で型安全性が限定的</li>
+        <li><strong>式の評価</strong>: Kotlin は制御構文の組み合わせが式として評価される、PHP は制御構文が文として評価される</li>
+        <li><strong>関数型プログラミング</strong>: Kotlin はラムダ式と制御構文の組み合わせ、PHP はコールバック関数と制御構文の組み合わせ</li>
+      </ul>
+
+      <h2>7. 実践的な制御構文の使用例（段階4）</h2>
+      <p>実際のアプリケーションで制御構文を活用する例を見てみましょう。</p>
+      <pre class="code"><code>// 実践的な制御構文の使用例
+class GameLogic {
+    
+    // ゲームの状態管理
+    enum class GameState {
+        MENU, PLAYING, PAUSED, GAME_OVER, VICTORY
+    }
+    
+    private var currentState = GameState.MENU
+    private var playerHealth = 100
+    private var playerScore = 0
+    private var level = 1
+    
+    // ゲームの状態遷移
+    fun updateGameState(input: String): String {
+        return when (currentState) {
+            GameState.MENU -> handleMenuInput(input)
+            GameState.PLAYING -> handlePlayingInput(input)
+            GameState.PAUSED -> handlePausedInput(input)
+            GameState.GAME_OVER -> handleGameOverInput(input)
+            GameState.VICTORY -> handleVictoryInput(input)
+        }
+    }
+    
+    private fun handleMenuInput(input: String): String {
+        return when (input.lowercase()) {
+            "start", "s" -> {
+                currentState = GameState.PLAYING
+                "Game started! Level $level"
+            }
+            "quit", "q" -> {
+                "Goodbye!"
+            }
+            else -> "Invalid input. Use 'start' or 'quit'"
+        }
+    }
+    
+    private fun handlePlayingInput(input: String): String {
+        return when (input.lowercase()) {
+            "attack", "a" -> {
+                val damage = (10..20).random()
+                playerScore += damage
+                "Attacked! Damage: $damage, Score: $playerScore"
+            }
+            "heal", "h" -> {
+                if (playerHealth < 100) {
+                    val healAmount = (20..30).random()
+                    playerHealth = minOf(100, playerHealth + healAmount)
+                    "Healed! Health: $playerHealth"
+                } else {
+                    "Already at full health!"
+                }
+            }
+            "pause", "p" -> {
+                currentState = GameState.PAUSED
+                "Game paused"
+            }
+            "status", "s" -> {
+                "Health: $playerHealth, Score: $playerScore, Level: $level"
+            }
+            else -> "Invalid input. Use 'attack', 'heal', 'pause', or 'status'"
+        }
+    }
+    
+    private fun handlePausedInput(input: String): String {
+        return when (input.lowercase()) {
+            "resume", "r" -> {
+                currentState = GameState.PLAYING
+                "Game resumed"
+            }
+            "quit", "q" -> {
+                currentState = GameState.MENU
+                "Returned to menu"
+            }
+            else -> "Invalid input. Use 'resume' or 'quit'"
+        }
+    }
+    
+    private fun handleGameOverInput(input: String): String {
+        return when (input.lowercase()) {
+            "restart", "r" -> {
+                resetGame()
+                currentState = GameState.PLAYING
+                "Game restarted! Level $level"
+            }
+            "menu", "m" -> {
+                resetGame()
+                currentState = GameState.MENU
+                "Returned to menu"
+            }
+            else -> "Invalid input. Use 'restart' or 'menu'"
+        }
+    }
+    
+    private fun handleVictoryInput(input: String): String {
+        return when (input.lowercase()) {
+            "next", "n" -> {
+                level++
+                playerHealth = 100
+                currentState = GameState.PLAYING
+                "Next level! Level $level"
+            }
+            "menu", "m" -> {
+                resetGame()
+                currentState = GameState.MENU
+                "Returned to menu"
+            }
+            else -> "Invalid input. Use 'next' or 'menu'"
+        }
+    }
+    
+    private fun resetGame() {
+        playerHealth = 100
+        playerScore = 0
+        level = 1
+    }
+    
+    // ゲームの進行
+    fun processGameEvent(event: String) {
+        when (event) {
+            "enemy_attack" -> {
+                val damage = (15..25).random()
+                playerHealth -= damage
+                println("Enemy attacked! Damage: $damage, Health: $playerHealth")
+                // 出力例: Enemy attacked! Damage: 18, Health: 82
+                
+                if (playerHealth <= 0) {
+                    currentState = GameState.GAME_OVER
+                    println("Game Over! Final Score: $playerScore")
+                    // 出力例: Game Over! Final Score: 45
+                }
+            }
+            "level_complete" -> {
+                currentState = GameState.VICTORY
+                println("Level $level completed! Score: $playerScore")
+                // 出力例: Level 1 completed! Score: 45
+            }
+            "health_pickup" -> {
+                val healAmount = (25..35).random()
+                playerHealth = minOf(100, playerHealth + healAmount)
+                println("Health pickup! Health: $playerHealth")
+                // 出力例: Health pickup! Health: 100
+            }
+        }
+    }
+    
+    // ゲームの状態表示
+    fun getGameStatus(): String {
+        return when (currentState) {
+            GameState.MENU -> "Main Menu"
+            GameState.PLAYING -> "Playing - Health: $playerHealth, Score: $playerScore, Level: $level"
+            GameState.PAUSED -> "Paused - Health: $playerHealth, Score: $playerScore, Level: $level"
+            GameState.GAME_OVER -> "Game Over - Final Score: $playerScore"
+            GameState.VICTORY -> "Victory! - Score: $playerScore, Level: $level"
+        }
+    }
+}
+
+fun main() {
+    val game = GameLogic()
+    
+    println("=== Simple Text Adventure Game ===")
+    println("Commands: start, attack, heal, pause, resume, status, quit, restart, next")
+    println()
+    
+    // ゲームのシミュレーション
+    val commands = listOf(
+        "start", "attack", "heal", "status", "attack", "attack",
+        "pause", "resume", "attack", "attack", "attack"
+    )
+    
+    commands.forEach { command ->
+        println("Command: $command")
+        val response = game.updateGameState(command)
+        println("Response: $response")
+        println("Status: ${game.getGameStatus()}")
+        println()
+        
+        // ランダムイベントのシミュレーション
+        if (command == "attack") {
+            game.processGameEvent("enemy_attack")
+        }
+    }
+    // 出力例:
+    // === Simple Text Adventure Game ===
+    // Commands: start, attack, heal, pause, resume, status, quit, restart, next
+    // 
+    // Command: start
+    // Response: Game started! Level 1
+    // Status: Playing - Health: 100, Score: 0, Level: 1
+    // 
+    // Command: attack
+    // Response: Attacked! Damage: 15, Score: 15
+    // Status: Playing - Health: 100, Score: 15, Level: 1
+    // Enemy attacked! Damage: 20, Health: 80
+    
+    // ゲームオーバーのシミュレーション
+    println("=== Simulating Game Over ===")
+    repeat(5) {
+        game.processGameEvent("enemy_attack")
+    }
+    
+    println("Final Status: ${game.getGameStatus()}")
+    // 出力例:
+    // === Simulating Game Over ===
+    // Enemy attacked! Damage: 18, Health: 62
+    // Enemy attacked! Damage: 22, Health: 40
+    // Enemy attacked! Damage: 19, Health: 21
+    // Enemy attacked! Damage: 25, Health: -4
+    // Game Over! Final Score: 15
+    // Final Status: Game Over - Final Score: 15
+}
+</code></pre>
+
+      <h3>PHPとの違い（実践的な制御構文の使用例）</h3>
+      <ul>
+        <li><strong>列挙型</strong>: Kotlin は <code>enum class</code> で型安全な列挙型、PHP は <code>enum</code> で列挙型（PHP 8.1+）</li>
+        <li><strong>状態管理</strong>: Kotlin は <code>when</code> 式で状態遷移の処理、PHP は <code>switch</code> 文で状態遷移の処理</li>
+        <li><strong>関数の戻り値</strong>: Kotlin は制御構文で直接値を返す、PHP は明示的な <code>return</code> が必要</li>
+        <li><strong>型安全性</strong>: Kotlin は状態遷移でも型安全、PHP は状態遷移で型安全性が限定的</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たす数当てゲームを作成してください：</p>
+      <ul>
+        <li>1から100までのランダムな数を生成</li>
+        <li>ユーザーの入力を受け取り、数が大きいか小さいかを判定</li>
+        <li>正解までの試行回数をカウント</li>
+        <li>ゲーム終了後の再戦オプション</li>
+        <li>制御構文の適切な使用</li>
+      </ul>
+      <pre class="code"><code>// ここにコードを書いてください
+
+fun main() {
+    val game = NumberGuessingGame()
+    game.start()
+}
+</code></pre>
+      <details class="solution">
+        <summary>解答例を表示</summary>
+        <pre class="code"><code>import kotlin.random.Random
+
+class NumberGuessingGame {
+    private var targetNumber = 0
+    private var attempts = 0
+    private var isGameActive = false
+    
+    fun start() {
+        println("=== Number Guessing Game ===")
+        println("I'm thinking of a number between 1 and 100.")
+        println("Can you guess it?")
+        println()
+        
+        while (true) {
+            if (!isGameActive) {
+                startNewGame()
+            }
+            
+            print("Enter your guess (1-100) or 'quit' to exit: ")
+            val input = readLine() ?: ""
+            
+            when (input.lowercase()) {
+                "quit", "q" -> {
+                    println("Thanks for playing!")
+                    break
+                }
+                else -> {
+                    val guess = input.toIntOrNull()
+                    if (guess != null) {
+                        processGuess(guess)
+                    } else {
+                        println("Please enter a valid number or 'quit'")
+                        // 出力: Please enter a valid number or 'quit'
+                    }
+                }
+            }
+            
+            println()
+        }
+    }
+    
+    private fun startNewGame() {
+        targetNumber = Random.nextInt(1, 101)
+        attempts = 0
+        isGameActive = true
+        println("New game started! I'm thinking of a number between 1 and 100.")
+        // 出力: New game started! I'm thinking of a number between 1 and 100.
+    }
+    
+    private fun processGuess(guess: Int) {
+        if (guess < 1 || guess > 100) {
+            println("Please enter a number between 1 and 100")
+            // 出力: Please enter a number between 1 and 100
+            return
+        }
+        
+        attempts++
+        
+        when {
+            guess < targetNumber -> {
+                println("Too low! Try a higher number.")
+                // 出力: Too low! Try a higher number.
+                giveHint(guess)
+            }
+            guess > targetNumber -> {
+                println("Too high! Try a lower number.")
+                // 出力: Too high! Try a lower number.
+                giveHint(guess)
+            }
+            else -> {
+                handleCorrectGuess()
+            }
+        }
+    }
+    
+    private fun giveHint(guess: Int) {
+        val difference = kotlin.math.abs(targetNumber - guess)
+        val hint = when {
+            difference <= 5 -> "Very close!"
+            difference <= 10 -> "Getting warmer!"
+            difference <= 20 -> "You're on the right track"
+            else -> "You're way off!"
+        }
+        println("Hint: $hint")
+        // 出力例: Hint: Very close!
+    }
+    
+    private fun handleCorrectGuess() {
+        println("🎉 Congratulations! You guessed it!")
+        // 出力: 🎉 Congratulations! You guessed it!
+        println("The number was $targetNumber")
+        // 出力例: The number was 42
+        println("It took you $attempts attempt${if (attempts == 1) "" else "s"}")
+        // 出力例: It took you 7 attempts
+        
+        val performance = when {
+            attempts <= 5 -> "Excellent! You're a master guesser!"
+            attempts <= 10 -> "Good job! You're getting better!"
+            attempts <= 15 -> "Not bad! Keep practicing!"
+            else -> "Keep trying! You'll get better with practice!"
+        }
+        println(performance)
+        // 出力例: Good job! You're getting better!
+        
+        isGameActive = false
+        
+        // 再戦の確認
+        print("Would you like to play again? (yes/no): ")
+        val playAgain = readLine()?.lowercase()
+        
+        when (playAgain) {
+            "yes", "y" -> {
+                println("Great! Let's play again!")
+                // 出力: Great! Let's play again!
+                // 次のループで新しいゲームが開始される
+            }
+            "no", "n" -> {
+                println("Thanks for playing! Goodbye!")
+                // 出力: Thanks for playing! Goodbye!
+                System.exit(0)
+            }
+            else -> {
+                println("I'll take that as a yes!")
+                // 出力: I'll take that as a yes!
+                // 次のループで新しいゲームが開始される
+            }
+        }
+    }
+}
+
+fun main() {
+    val game = NumberGuessingGame()
+    game.start()
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-control-flow.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Control flow</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>制御構文は、Kotlinでプログラムの実行フローを制御するための重要な機能です。段階的に学習することで、基本的な条件分岐から複雑な状態管理まで、幅広い用途で活用できます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: if、when、for、whileの特徴と使い分け</li>
+        <li><strong>if式</strong>: 式としての使用、三項演算子の代替、戻り値の活用</li>
+        <li><strong>when式</strong>: 強力な分岐処理、範囲条件、型チェック、複数条件</li>
+        <li><strong>forループ</strong>: 範囲ループ、コレクションループ、インデックス付きループ、マップループ</li>
+        <li><strong>whileとdo-whileループ</strong>: 条件付きループ、無限ループ、break/continue</li>
+        <li><strong>制御構文の組み合わせ</strong>: 複雑な条件分岐、ネストしたループ、条件付き処理の連鎖</li>
+        <li><strong>実践的な使用例</strong>: ゲームロジック、状態管理、ユーザー入力処理</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>式としての使用</strong>: Kotlinはif、whenが式として値を返す、PHPは制御構文が文として値を返さない</li>
+        <li><strong>when式の存在</strong>: Kotlinはwhen式で強力な分岐処理、PHPはswitch文で分岐処理</li>
+        <li><strong>範囲ループ</strong>: Kotlinは1..5で範囲指定、PHPはfor ($i = 1; $i <= 5; $i++)で範囲指定</li>
+        <li><strong>型安全性</strong>: Kotlinは制御構文でも型安全、PHPは動的型で型安全性が限定的</li>
+        <li><strong>戻り値</strong>: Kotlinは制御構文で直接値を返す、PHPは明示的なreturnが必要</li>
+        <li><strong>条件式</strong>: Kotlinは型安全な条件式、PHPは動的型の条件式</li>
+        <li><strong>列挙型</strong>: Kotlinはenum classで型安全な列挙型、PHPはenumで列挙型（PHP 8.1+）</li>
+        <li><strong>状態管理</strong>: Kotlinはwhen式で状態遷移の処理、PHPはswitch文で状態遷移の処理</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>制御構文の基本を理解したら、次は関数の定義、パラメータ、戻り値、スコープなど、Kotlinの関数システムを学びましょう。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./collections.html">← 前へ: Collections</a>
+        <a class="next" href="./functions.html">次へ: Functions →</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><small>原典は Kotlin 公式ドキュメントをご確認ください。</small></div>
+    </footer>
+  </body>
+  </html>

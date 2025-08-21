@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Null safety (Intermediate) | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container content">
+      <h1>Null safety</h1>
+      <p class="lede">null安全の詳細な機能、スマートキャスト、null安全なコレクション操作など、Kotlinのnull安全システムを学びます。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>Kotlinのnull安全システムは、nullポインタ例外を防ぐための包括的なアプローチです。型レベルでnullの可能性を明示し、コンパイル時にnull安全を保証します。</p>
+
+      <pre class="code"><code>// null安全な型宣言
+var nullableString: String? = "Hello"
+var nonNullString: String = "World"
+
+fun main() {
+    // nullable型にはnullを代入可能
+    nullableString = null
+    
+    // non-null型にはnullを代入不可（コンパイルエラー）
+    // nonNullString = null // エラー！
+    
+    println("Nullable: $nullableString")
+    // 出力: Nullable: null
+    println("Non-null: $nonNullString")
+    // 出力: Non-null: World
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>型レベルのnull安全</strong>: Kotlin は <code>T</code> と <code>T?</code> で型レベルでnull安全を保証、PHP は <code>?Type</code> で型宣言（PHP 7.4+）</li>
+        <li><strong>コンパイル時チェック</strong>: Kotlin はコンパイル時にnull安全をチェック、PHP は実行時にnull安全をチェック</li>
+        <li><strong>null安全演算子</strong>: Kotlin は <code>?.</code> と <code>?:</code> でnull安全な操作、PHP は <code>?-></code> と <code>??</code> でnull安全な操作</li>
+      </ul>
+
+      <h2>2. スマートキャスト（段階2）</h2>
+      <p>スマートキャストは、nullチェック後に自動的にnon-null型として扱う機能です。これにより、冗長なnullチェックを避けることができます。</p>
+      <pre class="code"><code>fun processString(str: String?) {
+            if (str != null) {
+            // このブロック内ではstrは自動的にnon-null型として扱われる
+            println("Length: ${str.length}")
+            // 出力: Length: 5
+            println("Uppercase: ${str.uppercase()}")
+            // 出力: Uppercase: HELLO
+            
+            // さらに条件を追加
+            if (str.isNotEmpty()) {
+                println("First character: ${str[0]}")
+                // 出力: First character: H
+            }
+        } else {
+            println("String is null")
+            // 出力: String is null
+        }
+}
+
+fun processNumber(num: Any?) {
+    when (num) {
+        is Int -> {
+            // numは自動的にInt型として扱われる
+            println("Integer: ${num + 10}")
+            // 出力: Integer: 52
+        }
+        is String -> {
+            // numは自動的にString型として扱われる
+            println("String length: ${num.length}")
+            // 出力: String length: 6
+        }
+        null -> {
+            println("Number is null")
+            // 出力: Number is null
+        }
+        else -> {
+            println("Unknown type: ${num.javaClass.simpleName}")
+            // 出力: Unknown type: Double
+        }
+    }
+}
+
+fun main() {
+    processString("Hello")
+    processString(null)
+    
+    processNumber(42)
+    processNumber("Kotlin")
+    processNumber(null)
+    processNumber(3.14)
+}
+</code></pre>
+
+      <h3>PHPとの違い（スマートキャスト）</h3>
+      <ul>
+        <li><strong>スマートキャストの存在</strong>: Kotlin は型チェック後に自動的に型を推論、PHP はスマートキャストが存在しない</li>
+        <li><strong>型推論</strong>: Kotlin は条件分岐内で型を自動推論、PHP は手動で型キャストが必要</li>
+        <li><strong>nullチェック</strong>: Kotlin はnullチェック後に自動的にnon-null型として扱う、PHP は明示的なnullチェックが必要</li>
+      </ul>
+
+      <h2>3. null安全演算子（段階2）</h2>
+      <p>Kotlinには、null安全な操作を行うための様々な演算子が用意されています。</p>
+      <pre class="code"><code>class User(val name: String, val email: String?)
+
+fun getUser(): User? {
+    // シミュレーション
+    return if (Math.random() > 0.5) {
+        User("Alice", "alice@example.com")
+    } else {
+        null
+    }
+}
+
+fun main() {
+    val user = getUser()
+    
+    // 安全呼び出し演算子 ?.
+    val emailLength = user?.email?.length
+    println("Email length: $emailLength")
+    // 出力例: Email length: 18 または Email length: null
+    
+    // Elvis演算子 ?:
+    val displayName = user?.name ?: "Unknown User"
+    val displayEmail = user?.email ?: "No email provided"
+    println("Display name: $displayName")
+    // 出力例: Display name: Alice または Display name: Unknown User
+    println("Display email: $displayEmail")
+    // 出力例: Display email: alice@example.com または Display email: No email provided
+    
+    // 安全呼び出しとElvis演算子の組み合わせ
+    val greeting = user?.let { "Hello, ${it.name}!" } ?: "Hello, Guest!"
+    println(greeting)
+    // 出力例: Hello, Alice! または Hello, Guest!
+    
+    // 早期リターン
+    fun processUser(user: User?) {
+        val validUser = user ?: return // userがnullなら関数を終了
+        println("Processing user: ${validUser.name}")
+        // 出力: Processing user: Bob
+        println("User email: ${validUser.email}")
+        // 出力: User email: bob@example.com
+    }
+    
+    processUser(User("Bob", "bob@example.com"))
+    processUser(null) // 何も出力されない
+}
+</code></pre>
+
+      <h3>PHPとの違い（null安全演算子）</h3>
+      <ul>
+        <li><strong>安全呼び出し演算子</strong>: Kotlin は <code>?.</code> で安全呼び出し、PHP は <code>?-></code> で安全呼び出し（PHP 8.0+）</li>
+        <li><strong>Elvis演算子</strong>: Kotlin は <code>?:</code> でデフォルト値指定、PHP は <code>??</code> でデフォルト値指定（PHP 7.0+）</li>
+        <li><strong>早期リターン</strong>: Kotlin は <code>?:</code> で早期リターン、PHP は明示的なreturn文で早期リターン</li>
+      </ul>
+
+      <h2>4. null安全なコレクション操作（段階3）</h2>
+      <p>Kotlinの標準ライブラリには、null安全なコレクション操作のための関数が多数用意されています。</p>
+      <pre class="code"><code>fun main() {
+    val list: List<String?> = listOf("Alice", null, "Bob", null, "Charlie")
+    
+    // nullを除外して処理
+    val nonNullNames = list.filterNotNull()
+    println("Non-null names: $nonNullNames") // 出力: [Alice, Bob, Charlie]
+    
+    // nullを安全に処理
+    val lengths = list.mapNotNull { it?.length }
+    println("Name lengths: $lengths") // 出力: [5, 3, 7]
+    
+    // nullチェック付きの検索
+    val firstNonNull = list.firstNotNullOfOrNull { it }
+    println("First non-null: $firstNonNull") // 出力: Alice
+    
+    val lastNonNull = list.lastNotNullOfOrNull { it }
+    println("Last non-null: $lastNonNull") // 出力: Charlie
+    
+    // nullの場合は空リスト
+    val nullList: List<String?>? = null
+    val safeList = nullList ?: emptyList()
+    println("Safe list: $safeList") // 出力: []
+    
+    // 数値のnull安全操作
+    val numbers: List<Int?> = listOf(1, null, 3, null, 5)
+    
+    val maxValue = numbers.maxOrNull()
+    val minValue = numbers.minOrNull()
+    val sumValue = numbers.filterNotNull().sum()
+    
+    println("Max value: $maxValue") // 出力: 5
+    println("Min value: $minValue") // 出力: 1
+    println("Sum: $sumValue") // 出力: 9
+    
+    // 単一要素のnull安全操作
+    val singleValue = numbers.singleOrNull { it == 3 }
+    val firstEven = numbers.firstNotNullOfOrNull { it?.takeIf { num -> num % 2 == 0 } }
+    
+    println("Single value 3: $singleValue") // 出力: 3
+    println("First even number: $firstEven") // 出力: null（偶数がない）
+}
+</code></pre>
+
+      <h3>PHPとの違い（null安全なコレクション操作）</h3>
+      <ul>
+        <li><strong>null安全な関数の存在</strong>: Kotlin は <code>filterNotNull</code>、<code>mapNotNull</code> などのnull安全関数、PHP は同等の関数が存在しない</li>
+        <li><strong>コレクション操作</strong>: Kotlin はnull安全なコレクション操作が標準、PHP は手動でnullチェックが必要</li>
+        <li><strong>数値操作</strong>: Kotlin は <code>maxOrNull</code>、<code>minOrNull</code> などのnull安全な数値操作、PHP は手動でnullチェックが必要</li>
+      </ul>
+
+      <h2>5. 型キャストとnull安全（段階3）</h2>
+      <p>Kotlinでは、型キャストもnull安全に行うことができます。<code>as?</code> 演算子を使用すると、キャストに失敗した場合にnullを返します。</p>
+      <pre class="code"><code>open class Animal(val name: String)
+class Dog(name: String) : Animal(name) {
+    fun bark() = "Woof!"
+}
+class Cat(name: String) : Animal(name) {
+    fun meow() = "Meow!"
+}
+
+fun processAnimal(animal: Animal?) {
+    // 安全な型キャスト
+    val dog = animal as? Dog
+    val cat = animal as? Cat
+    
+    when {
+        dog != null -> {
+            println("It's a dog: ${dog.name}")
+            // 出力: It's a dog: Buddy
+            println("Bark: ${dog.bark()}")
+            // 出力: Bark: Woof!
+        }
+        cat != null -> {
+            println("It's a cat: ${cat.name}")
+            // 出力: It's a cat: Whiskers
+            println("Meow: ${cat.meow()}")
+            // 出力: Meow: Meow!
+        }
+        animal != null -> {
+            println("It's an animal: ${animal.name}")
+            // 出力: It's an animal: Generic Animal
+        }
+        else -> {
+            println("No animal provided")
+            // 出力: No animal provided
+        }
+    }
+}
+
+fun main() {
+    val animals = listOf<Animal?>(
+        Dog("Buddy"),
+        Cat("Whiskers"),
+        Animal("Generic Animal"),
+        null
+    )
+    
+    animals.forEach { animal ->
+        processAnimal(animal)
+        println("---")
+    }
+    
+    // 型チェックとキャストの組み合わせ
+    fun safeProcess(animal: Animal?) {
+            when (animal) {
+        is Dog -> {
+            println("Dog: ${animal.name} says ${animal.bark()}")
+            // 出力: Dog: Buddy says Woof!
+        }
+        is Cat -> {
+            println("Cat: ${animal.name} says ${animal.meow()}")
+            // 出力: Cat: Whiskers says Meow!
+        }
+        null -> {
+            println("No animal")
+            // 出力: No animal
+        }
+        else -> {
+            println("Unknown animal: ${animal.name}")
+            // 出力: Unknown animal: Generic Animal
+        }
+    }
+    }
+    
+    animals.forEach { animal ->
+        safeProcess(animal)
+    }
+}
+</code></pre>
+
+      <h3>PHPとの違い（型キャストとnull安全）</h3>
+      <ul>
+        <li><strong>安全な型キャスト</strong>: Kotlin は <code>as?</code> で安全な型キャスト、PHP は <code>instanceof</code> で型チェック</li>
+        <li><strong>型チェック</strong>: Kotlin は <code>is</code> で型チェック、PHP は <code>instanceof</code> で型チェック</li>
+        <li><strong>null安全なキャスト</strong>: Kotlin はキャスト失敗時にnullを返す、PHP はキャスト失敗時にエラー</li>
+      </ul>
+
+      <h2>6. 委譲プロパティとnull安全（段階4）</h2>
+      <p>委譲プロパティとnull安全を組み合わせることで、より高度なnull安全なプロパティ管理が可能になります。</p>
+      <pre class="code"><code>import kotlin.properties.Delegates
+import kotlin.reflect.KProperty
+
+// null安全な委譲プロパティ
+class NullSafeProperty<T>(
+    private var value: T? = null,
+    private val validator: ((T?) -> Boolean)? = null
+) {
+    operator fun getValue(thisRef: Any?, property: KProperty<*>): T? = value
+    
+    operator fun setValue(thisRef: Any?, property: KProperty<*>, newValue: T?) {
+        if (validator?.invoke(newValue) != false) {
+            value = newValue
+        } else {
+            throw IllegalArgumentException("Invalid value for ${property.name}: $newValue")
+        }
+    }
+}
+
+// null安全な遅延初期化
+class LazyNullSafeProperty<T>(
+    private val initializer: () -> T?
+) {
+    private var value: T? = null
+    private var initialized = false
+    
+    operator fun getValue(thisRef: Any?, property: KProperty<*>): T? {
+        if (!initialized) {
+            value = initializer()
+            initialized = true
+        }
+        return value
+    }
+}
+
+class UserProfile {
+    // null安全なプロパティ
+    var name: String? by NullSafeProperty<String>(
+        validator = { it?.isNotBlank() == true }
+    )
+    
+    var email: String? by NullSafeProperty<String>(
+        validator = { it?.contains("@") == true }
+    )
+    
+    var age: Int? by NullSafeProperty<Int>(
+        validator = { it == null || it in 0..150 }
+    )
+    
+    // null安全な遅延初期化
+    val expensiveData: String? by LazyNullSafeProperty {
+        println("Computing expensive data...")
+        if (Math.random() > 0.5) "Computed data" else null
+    }
+    
+    // observable委譲とnull安全の組み合わせ
+    var lastLogin: String? by Delegates.observable<String?>(null) { property, oldValue, newValue ->
+        println("${property.name} changed from '$oldValue' to '$newValue'")
+    }
+}
+
+fun main() {
+    val profile = UserProfile()
+    
+    try {
+        // 有効な値の設定
+        profile.name = "Alice"
+        profile.email = "alice@example.com"
+        profile.age = 25
+        
+        println("Name: ${profile.name}")
+        // 出力: Name: Alice
+        println("Email: ${profile.email}")
+        // 出力: Email: alice@example.com
+        println("Age: ${profile.age}")
+        // 出力: Age: 25
+        
+        // 無効な値の設定（例外が発生）
+        profile.name = ""
+    } catch (e: IllegalArgumentException) {
+        println("Error: ${e.message}")
+        // 出力: Error: Invalid value for name: 
+    }
+    
+    // 遅延初期化のテスト
+    println("Expensive data: ${profile.expensiveData}")
+    // 出力例: Computing expensive data... または Expensive data: Computed data
+    println("Expensive data again: ${profile.expensiveData}") // 再計算されない
+    // 出力例: Expensive data: Computed data または Expensive data: null
+    
+    // 監視付きプロパティのテスト
+    profile.lastLogin = "2024-01-01 10:00:00"
+    // 出力: lastLogin changed from 'null' to '2024-01-01 10:00:00'
+    profile.lastLogin = "2024-01-01 11:00:00"
+    // 出力: lastLogin changed from '2024-01-01 10:00:00' to '2024-01-01 11:00:00'
+}
+</code></pre>
+
+      <h3>PHPとの違い（委譲プロパティとnull安全）</h3>
+      <ul>
+        <li><strong>委譲プロパティの存在</strong>: Kotlin は委譲プロパティでnull安全なプロパティ管理、PHP は委譲プロパティが存在しない</li>
+        <li><strong>null安全な遅延初期化</strong>: Kotlin はnull安全な遅延初期化が可能、PHP は手動でnull安全な遅延初期化を実装</li>
+        <li><strong>バリデーション</strong>: Kotlin は委譲プロパティでnull安全なバリデーション、PHP は手動でバリデーションを実装</li>
+      </ul>
+
+      <h2>7. 実践的なnull安全パターン（段階4）</h2>
+      <p>実際のアプリケーションでnull安全を活用するパターンを見てみましょう。</p>
+      <pre class="code"><code>// データベース操作のnull安全パターン
+class DatabaseService {
+    private val users = mutableMapOf<Int, User>()
+    
+    fun findUser(id: Int): User? = users[id]
+    
+    fun createUser(name: String, email: String): User {
+        val id = users.size + 1
+        val user = User(id, name, email)
+        users[id] = user
+        return user
+    }
+}
+
+data class User(
+    val id: Int,
+    val name: String,
+    val email: String,
+    var profile: UserProfile? = null
+)
+
+data class UserProfile(
+    val bio: String,
+    val avatar: String?,
+    val preferences: Map<String, Any>
+)
+
+// null安全なユーザー処理
+class UserService(private val db: DatabaseService) {
+    
+    fun getUserDisplayInfo(userId: Int): String {
+        val user = db.findUser(userId)
+        
+        return user?.let { u ->
+            val profile = u.profile
+            buildString {
+                appendLine("User: ${u.name}")
+                appendLine("Email: ${u.email}")
+                appendLine("Bio: ${profile?.bio ?: "No bio provided"}")
+                appendLine("Avatar: ${profile?.avatar ?: "Default avatar"}")
+                
+                // プロフィール設定の処理
+                profile?.preferences?.let { prefs ->
+                    appendLine("Preferences:")
+                    prefs.forEach { (key, value) ->
+                        appendLine("  $key: $value")
+                    }
+                } ?: appendLine("No preferences set")
+            }
+        } ?: "User not found"
+    }
+    
+    fun updateUserProfile(userId: Int, bio: String, avatar: String?): Boolean {
+        val user = db.findUser(userId) ?: return false
+        
+        user.profile = UserProfile(
+            bio = bio,
+            avatar = avatar,
+            preferences = user.profile?.preferences ?: emptyMap()
+        )
+        
+        return true
+    }
+    
+    // null安全な一括処理
+    fun processAllUsers(): List<String> {
+        return (1..5).mapNotNull { userId ->
+            try {
+                getUserDisplayInfo(userId)
+            } catch (e: Exception) {
+                println("Error processing user $userId: ${e.message}")
+                null
+            }
+        }
+    }
+}
+
+fun main() {
+    val db = DatabaseService()
+    val userService = UserService(db)
+    
+    // ユーザーの作成
+    val user1 = db.createUser("Alice", "alice@example.com")
+    val user2 = db.createUser("Bob", "bob@example.com")
+    
+    // プロフィールの更新
+    userService.updateUserProfile(user1.id, "Software developer", "avatar1.jpg")
+    userService.updateUserProfile(user2.id, "Designer", null)
+    
+    // ユーザー情報の表示
+    println("User 1:")
+    println(userService.getUserDisplayInfo(user1.id))
+    // 出力例:
+    // User: Alice
+    // Email: alice@example.com
+    // Bio: Software developer
+    // Avatar: avatar1.jpg
+    // Preferences:
+    //   theme: dark
+    //   language: en
+    println()
+    
+    println("User 2:")
+    println(userService.getUserDisplayInfo(user2.id))
+    // 出力例:
+    // User: Bob
+    // Email: bob@example.com
+    // Bio: Designer
+    // Avatar: Default avatar
+    // No preferences set
+    println()
+    
+    // 存在しないユーザー
+    println("Non-existent user:")
+    println(userService.getUserDisplayInfo(999))
+    // 出力: User not found
+    println()
+    
+    // 一括処理
+    println("Processing all users:")
+    val results = userService.processAllUsers()
+    results.forEachIndexed { index, result ->
+        println("Result ${index + 1}:")
+        println(result)
+        println()
+    }
+    // 出力例:
+    // Result 1:
+    // User: Alice
+    // Email: alice@example.com
+    // Bio: Software developer
+    // Avatar: avatar1.jpg
+    // Preferences:
+    //   theme: dark
+    //   language: en
+    //
+    // Result 2:
+    // User: Bob
+    // Email: bob@example.com
+    // Bio: Designer
+    // Avatar: Default avatar
+    // No preferences set
+}
+</code></pre>
+
+      <h3>PHPとの違い（実践的なnull安全パターン）</h3>
+      <ul>
+        <li><strong>null安全なデータ処理</strong>: Kotlin はnull安全なデータ処理が標準、PHP は手動でnullチェックが必要</li>
+        <li><strong>null安全な一括処理</strong>: Kotlin は <code>mapNotNull</code> でnull安全な一括処理、PHP は手動でnullチェックが必要</li>
+        <li><strong>null安全なエラーハンドリング</strong>: Kotlin はnull安全なエラーハンドリングが実装しやすい、PHP は手動でエラーハンドリングを実装</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たすnull安全なシステムを作成してください：</p>
+      <ul>
+        <li>商品管理システム <code>ProductManager</code></li>
+        <li>商品のnull安全な検索と更新</li>
+        <li>在庫のnull安全な管理</li>
+        <li>null安全なコレクション操作</li>
+        <li>null安全な委譲プロパティ</li>
+      </ul>
+      <pre class="code"><code>// ここにコードを書いてください
+
+fun main() {
+    val manager = ProductManager()
+    
+    // 商品の追加
+    manager.addProduct("Laptop", 999.99, 10)
+    manager.addProduct("Mouse", 29.99, 50)
+    manager.addProduct("Keyboard", 79.99, 25)
+    
+    // 商品の検索と表示
+    manager.displayProduct(1)
+    manager.displayProduct(999) // 存在しない商品
+    
+    // 在庫の更新
+    manager.updateStock(1, 5)
+    manager.updateStock(2, -10) // 在庫不足
+    
+    // 全商品の表示
+    manager.displayAllProducts()
+}
+</code></pre>
+      <details class="solution">
+        <summary>解答例を表示</summary>
+        <pre class="code"><code>import kotlin.properties.Delegates
+
+data class Product(
+    val id: Int,
+    val name: String,
+    val price: Double,
+    var stock: Int
+)
+
+class ProductManager {
+    private val products = mutableMapOf<Int, Product>()
+    private var nextId = 1
+    
+    // null安全な委譲プロパティ
+    var maxProducts: Int by Delegates.observable(100) { property, oldValue, newValue ->
+        println("${property.name} changed from $oldValue to $newValue")
+    }
+    
+    fun addProduct(name: String, price: Double, stock: Int): Int {
+        if (products.size >= maxProducts) {
+            throw IllegalStateException("Maximum number of products reached")
+        }
+        
+        val id = nextId++
+        val product = Product(id, name, price, stock)
+        products[id] = product
+        
+        println("Product added: ${product.name} (ID: ${product.id})")
+        // 出力例: Product added: Laptop (ID: 1)
+        return id
+    }
+    
+    fun findProduct(id: Int): Product? = products[id]
+    
+    fun displayProduct(id: Int) {
+        val product = findProduct(id)
+        
+        if (product != null) {
+            println("Product ID: ${product.id}")
+            // 出力: Product ID: 1
+            println("Name: ${product.name}")
+            // 出力: Name: Laptop
+            println("Price: $${product.price}")
+            // 出力: Price: $999.99
+            println("Stock: ${product.stock}")
+            // 出力: Stock: 10
+        } else {
+            println("Product with ID $id not found")
+            // 出力: Product with ID 999 not found
+        }
+    }
+    
+    fun updateStock(id: Int, change: Int): Boolean {
+        val product = findProduct(id) ?: return false
+        
+        val newStock = product.stock + change
+        if (newStock < 0) {
+            println("Cannot update stock: insufficient inventory")
+            // 出力: Cannot update stock: insufficient inventory
+            return false
+        }
+        
+        product.stock = newStock
+        println("Stock updated for ${product.name}: ${product.stock}")
+        // 出力例: Stock updated for Laptop: 15
+        return true
+    }
+    
+    fun displayAllProducts() {
+        if (products.isEmpty()) {
+            println("No products available")
+            // 出力: No products available
+            return
+        }
+        
+        println("=== All Products ===")
+        // 出力: === All Products ===
+        products.values.forEach { product ->
+            println("ID: ${product.id}, Name: ${product.name}, Price: $${product.price}, Stock: ${product.stock}")
+            // 出力例:
+            // ID: 1, Name: Laptop, Price: $999.99, Stock: 15
+            // ID: 2, Name: Mouse, Price: $29.99, Stock: 40
+            // ID: 3, Name: Keyboard, Price: $79.99, Stock: 25
+        }
+    }
+    
+    // null安全なコレクション操作
+    fun getLowStockProducts(threshold: Int): List<Product> {
+        return products.values.filterNotNull().filter { it.stock <= threshold }
+    }
+    
+    fun getProductsByPriceRange(minPrice: Double, maxPrice: Double): List<Product> {
+        return products.values.filterNotNull().filter { it.price in minPrice..maxPrice }
+    }
+    
+    fun getTotalInventoryValue(): Double {
+        return products.values.filterNotNull().sumOf { it.price * it.stock }
+    }
+    
+    // null安全な統計情報
+    fun getInventoryStats(): Map<String, Any> {
+        val validProducts = products.values.filterNotNull()
+        
+        return if (validProducts.isNotEmpty()) {
+            mapOf(
+                "totalProducts" to validProducts.size,
+                "totalValue" to getTotalInventoryValue(),
+                "averagePrice" to validProducts.map { it.price }.average(),
+                "lowStockCount" to getLowStockProducts(5).size
+            )
+        } else {
+            emptyMap()
+        }
+    }
+}
+
+fun main() {
+    val manager = ProductManager()
+    
+    try {
+        // 商品の追加
+        manager.addProduct("Laptop", 999.99, 10)
+        manager.addProduct("Mouse", 29.99, 50)
+        manager.addProduct("Keyboard", 79.99, 25)
+        
+        // 商品の検索と表示
+        println("\n=== Product Details ===")
+        // 出力: === Product Details ===
+        manager.displayProduct(1)
+        println()
+        manager.displayProduct(999) // 存在しない商品
+        println()
+        
+        // 在庫の更新
+        println("=== Stock Updates ===")
+        // 出力: === Stock Updates ===
+        manager.updateStock(1, 5)
+        manager.updateStock(2, -10) // 在庫不足
+        println()
+        
+        // 全商品の表示
+        manager.displayAllProducts()
+        println()
+        
+        // null安全なコレクション操作
+        println("=== Low Stock Products ===")
+        // 出力: === Low Stock Products ===
+        val lowStock = manager.getLowStockProducts(15)
+        lowStock.forEach { product ->
+            println("${product.name}: ${product.stock} units")
+            // 出力例: Laptop: 15 units
+        }
+        println()
+        
+        // 価格範囲での検索
+        println("=== Products in Price Range ($50-$100) ===")
+        // 出力: === Products in Price Range ($50-$100) ===
+        val priceRangeProducts = manager.getProductsByPriceRange(50.0, 100.0)
+        priceRangeProducts.forEach { product ->
+            println("${product.name}: $${product.price}")
+            // 出力例: Keyboard: $79.99
+        }
+        println()
+        
+        // 統計情報
+        println("=== Inventory Statistics ===")
+        // 出力: === Inventory Statistics ===
+        val stats = manager.getInventoryStats()
+        stats.forEach { (key, value) ->
+            println("$key: $value")
+            // 出力例:
+            // totalProducts: 3
+            // totalValue: 1109.97
+            // averagePrice: 369.99
+            // lowStockCount: 1
+        }
+        
+    } catch (e: Exception) {
+        println("Error: ${e.message}")
+    }
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-intermediate-null-safety.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Intermediate: Null safety</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>null安全は、Kotlinの最も重要な機能の一つで、nullポインタ例外を防ぐための包括的なアプローチです。段階的に学習することで、安全で保守性の高いコードを書くことができます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: null安全の目的と基本的な使用方法</li>
+        <li><strong>スマートキャスト</strong>: 型チェック後の自動型推論、nullチェック後の自動non-null型変換</li>
+        <li><strong>null安全演算子</strong>: 安全呼び出し演算子、Elvis演算子、早期リターン</li>
+        <li><strong>null安全なコレクション操作</strong>: filterNotNull、mapNotNull、null安全な数値操作</li>
+        <li><strong>型キャストとnull安全</strong>: 安全な型キャスト、型チェック、null安全なキャスト</li>
+        <li><strong>委譲プロパティとnull安全</strong>: null安全な委譲プロパティ、null安全な遅延初期化</li>
+        <li><strong>実践的なnull安全パターン</strong>: データベース操作、一括処理、エラーハンドリング</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>型レベルのnull安全</strong>: KotlinはTとT?で型レベルでnull安全を保証、PHPは?Typeで型宣言（PHP 7.4+）</li>
+        <li><strong>コンパイル時チェック</strong>: Kotlinはコンパイル時にnull安全をチェック、PHPは実行時にnull安全をチェック</li>
+        <li><strong>スマートキャスト</strong>: Kotlinは型チェック後に自動的に型を推論、PHPはスマートキャストが存在しない</li>
+        <li><strong>null安全な関数</strong>: KotlinはfilterNotNull、mapNotNullなどのnull安全関数、PHPは同等の関数が存在しない</li>
+        <li><strong>委譲プロパティ</strong>: Kotlinは委譲プロパティでnull安全なプロパティ管理、PHPは委譲プロパティが存在しない</li>
+        <li><strong>null安全なコレクション操作</strong>: Kotlinはnull安全なコレクション操作が標準、PHPは手動でnullチェックが必要</li>
+        <li><strong>コードの安全性</strong>: Kotlinはnull安全でコードの安全性が向上、PHPはnull安全が限定的</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>null安全の概念を理解したら、次は標準ライブラリ、Kotlinライブラリ、opt-in APIなど、Kotlinのライブラリシステムを学びましょう。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./properties.html">← 前へ: Properties</a>
+        <a class="next" href="./libraries-and-apis.html">次へ: Libraries and APIs →</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><small>原典は Kotlin 公式ドキュメントをご確認ください。</small></div>
+    </footer>
+  </body>
+  </html>

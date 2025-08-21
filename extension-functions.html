@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>拡張関数 | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container content">
+      <h1>拡張関数</h1>
+      <p class="lede">
+        既存クラスに新しい関数を「後付け」し、呼び出しをシンプルにできます。
+      </p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>
+        「受け手（receiver）」となる型名に <code>.</code> と関数名を続けて宣言します。
+      </p>
+      <pre class="code"><code>fun String.bold(): String = "<b>$this</b>"
+
+fun main() {
+    println("hello".bold()) // 出力: <b>hello</b>
+}
+</code></pre>
+      <ul>
+        <li><strong>受け手の型</strong>: <code>String</code></li>
+        <li><strong>受け手オブジェクト</strong>: <code>"hello"</code></li>
+        <li><strong>this</strong>: 受け手を参照</li>
+      </ul>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>構文</strong>: Kotlin は <code>fun String.bold()</code>、PHP は <code>function bold($string)</code> のようなグローバル関数</li>
+        <li><strong>呼び出し</strong>: Kotlin は <code>"hello".bold()</code>、PHP は <code>bold("hello")</code></li>
+        <li><strong>型安全性</strong>: Kotlin は型レベルで拡張関数が利用可能、PHP は動的呼び出し</li>
+      </ul>
+
+      <h2>2. 静的解決の仕組み（段階2）</h2>
+      <p>拡張は <strong>宣言時の静的型</strong> で解決され、実行時の動的型では切り替わりません。</p>
+      <pre class="code"><code>open class A
+class B: A()
+
+fun A.tag() = "A"
+fun B.tag() = "B"
+
+fun main() {
+    val x: A = B()
+    println(x.tag()) // 出力: A （静的に A と解決）
+}
+</code></pre>
+
+      <h3>PHPとの違い（静的解決）</h3>
+      <ul>
+        <li><strong>解決タイミング</strong>: Kotlin はコンパイル時に静的解決、PHP は実行時に動的解決</li>
+        <li><strong>型推論</strong>: Kotlin は変数の宣言型で拡張関数を決定、PHP は実行時の値の型で判断</li>
+        <li><strong>パフォーマンス</strong>: Kotlin は静的解決で高速、PHP は動的解決でオーバーヘッド</li>
+      </ul>
+
+      <h2>3. メンバ vs 拡張の優先順位（段階2）</h2>
+      <pre class="code"><code>class C {
+    fun hi() = "member"
+}
+fun C.hi() = "extension"
+
+fun main() {
+    println(C().hi()) // 出力: member が優先
+}
+</code></pre>
+
+      <h3>PHPとの違い（優先順位）</h3>
+      <ul>
+        <li><strong>競合解決</strong>: Kotlin はメンバ関数が拡張関数より優先、PHP は同名関数の再定義でエラー</li>
+        <li><strong>オーバーライド</strong>: Kotlin は拡張関数でオーバーライド不可、PHP は継承でメソッド上書き可能</li>
+        <li><strong>明確性</strong>: Kotlin は優先順位が明確、PHP は継承階層での曖昧性</li>
+      </ul>
+
+      <h2>4. インポートとスコープ（段階3）</h2>
+      <p>同名拡張が複数ある場合、インポート/スコープで解決が変わります。必要なら <code>as</code> で別名に。</p>
+      <pre class="code"><code>// import pkg1.upper
+// import pkg2.upper as upper2
+</code></pre>
+
+      <h3>PHPとの違い（スコープ管理）</h3>
+      <ul>
+        <li><strong>名前空間</strong>: Kotlin は <code>import</code> と <code>as</code> で明示的解決、PHP は <code>use</code> と <code>as</code></li>
+        <li><strong>競合回避</strong>: Kotlin は拡張関数の競合を <code>as</code> で解決、PHP は完全修飾名で解決</li>
+        <li><strong>可視性</strong>: Kotlin は拡張関数の可視性を制御可能、PHP は関数の可視性制御が限定的</li>
+      </ul>
+
+      <h2>5. 実用的な設計パターン（段階3）</h2>
+      <p>コアは最小限にし、よく使う形を拡張関数で薄く提供します。</p>
+      <pre class="code"><code>class HttpClient {
+    fun request(method: String, url: String, headers: Map<String, String>): HttpResponse {
+        println("Requesting $method to $url with headers: $headers")
+        return HttpResponse("Response from $url")
+    }
+}
+
+fun HttpClient.get(url: String): HttpResponse = request("GET", url, emptyMap())
+
+fun main() {
+    val client = HttpClient()
+    val res = client.get("https://example.com")
+    // 出力: Requesting GET to https://example.com with headers: {}
+}
+</code></pre>
+
+      <h3>PHPとの違い（設計パターン）</h3>
+      <ul>
+        <li><strong>API設計</strong>: Kotlin は拡張関数で自然なAPI構築、PHP は静的メソッドやヘルパー関数</li>
+        <li><strong>メソッドチェーン</strong>: Kotlin は拡張関数でスムーズなチェーン、PHP は <code>return $this</code> パターン</li>
+        <li><strong>型安全性</strong>: Kotlin は拡張関数の型チェック、PHP は実行時エラー</li>
+      </ul>
+
+      <h2>6. 発展的な使用例（段階4）</h2>
+      <pre class="code"><code>// nullable 受け手
+fun String?.orNA(): String = this ?: "N/A"
+
+// ジェネリクスとの組み合わせ
+fun <T> List<T>.secondOrNull(): T? = if (size >= 2) get(1) else null
+
+// 演算子の拡張
+fun Int.times(action: () -> Unit) = repeat(this, action)
+
+fun main() {
+    println("hello".orNA())           // 出力: "hello"
+    println(null.orNA())              // 出力: "N/A"
+    
+    val list = listOf(1, 2, 3)
+    println(list.secondOrNull())      // 出力: 2
+    
+    3.times { println("Hello!") }     // 出力: Hello! を3回
+}
+</code></pre>
+
+      <h3>PHPとの違い（発展的機能）</h3>
+      <ul>
+        <li><strong>nullable対応</strong>: Kotlin は <code>String?.orNA()</code> で安全なnull処理、PHP は <code>??</code> 演算子</li>
+        <li><strong>ジェネリクス</strong>: Kotlin は型安全な拡張関数、PHP は型宣言なしの動的処理</li>
+        <li><strong>演算子拡張</strong>: Kotlin は演算子の動作を拡張可能、PHP は演算子の動作変更不可</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たす拡張関数を作成してください：</p>
+      <ul>
+        <li>関数名: <code>isPalindrome</code></li>
+        <li>対象: <code>String</code> 型</li>
+        <li>機能: 文字列が回文（前から読んでも後ろから読んでも同じ）かどうかを判定</li>
+        <li>大文字小文字は区別しない</li>
+      </ul>
+      <pre class="code"><code>fun String.isPalindrome(): Boolean {
+    // ここにコードを書いてください
+}
+
+fun main() {
+    println("racecar".isPalindrome())     // 出力: true
+    println("Racecar".isPalindrome())     // 出力: true
+    println("hello".isPalindrome())       // 出力: false
+    println("A".isPalindrome())           // 出力: true
+}
+</code></pre>
+      <details class="solution">
+        <summary>解答例を表示</summary>
+        <pre class="code"><code>fun String.isPalindrome(): Boolean {
+    val clean = this.lowercase().filter { it.isLetterOrDigit() }
+    return clean == clean.reversed()
+}
+
+fun main() {
+    println("racecar".isPalindrome())     // 出力: true
+    println("Racecar".isPalindrome())     // 出力: true
+    println("hello".isPalindrome())       // 出力: false
+    println("A".isPalindrome())           // 出力: true
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-intermediate-extension-functions.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Intermediate: Extension functions</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>拡張関数は、既存クラスに新しい機能を追加する強力な機能です。段階的に学習することで、Kotlinの特徴的な設計思想を理解できます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: 受け手型と関数宣言の構文を理解</li>
+        <li><strong>静的解決</strong>: コンパイル時の型解決の仕組みを把握</li>
+        <li><strong>優先順位</strong>: メンバ関数との競合解決ルールを習得</li>
+        <li><strong>スコープ管理</strong>: インポートと名前解決の方法を理解</li>
+        <li><strong>実践的活用</strong>: API設計での拡張関数の効果的な使用方法</li>
+        <li><strong>発展的機能</strong>: nullable、ジェネリクス、演算子との組み合わせ</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>設計思想</strong>: Kotlinは拡張指向のAPI設計、PHPは従来のオブジェクト指向</li>
+        <li><strong>型安全性</strong>: Kotlinは静的型チェック、PHPは動的型システム</li>
+        <li><strong>パフォーマンス</strong>: Kotlinはコンパイル時最適化、PHPは実行時処理</li>
+        <li><strong>API設計</strong>: Kotlinは自然なメソッド呼び出し、PHPは関数型アプローチ</li>
+        <li><strong>学習曲線</strong>: Kotlinは段階的な概念理解、PHPは直感的な関数使用</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>拡張関数の概念を理解したら、次はスコープ関数でオブジェクトの操作をより効率的に行う方法を学びましょう。拡張関数とスコープ関数を組み合わせることで、Kotlinの真の力を発揮できます。</p>
+
+      <nav class="pager">
+        <a class="next" href="./scope-functions.html">次へ: Scope functions →</a>
+      </nav>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <small>原典は上記リンクをご確認ください。</small>
+      </div>
+    </footer>
+  </body>
+  </html>

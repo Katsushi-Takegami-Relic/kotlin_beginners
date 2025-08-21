@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lambda with receiver | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container content">
+      <h1>Lambda expressions with receiver</h1>
+      <p class="lede">DSL を書くときに便利な「受け手付きラムダ」。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>受け手付きラムダは、ラムダ式内で <code>this</code> が特定のオブジェクトを指すようにする機能です。これにより、DSL（Domain Specific Language）のような自然な構文を書くことができます。</p>
+
+      <pre class="code"><code>class HtmlBuilder {
+    private val children = mutableListOf<String>()
+    fun h1(text: String) { children += "<h1>$text</h1>" }
+    fun p(text: String)  { children += "<p>$text</p>" }
+    override fun toString() = children.joinToString("")
+}
+
+fun html(block: HtmlBuilder.() -> Unit): String {
+    val b = HtmlBuilder()
+    b.block() // this が HtmlBuilder
+    return b.toString()
+}
+
+fun main() {
+    val page = html {
+        h1("Title")
+        p("Hello")
+    }
+    println(page)
+    // 出力: <h1>Title</h1><p>Hello</p>
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>受け手付きラムダの存在</strong>: Kotlin は言語レベルで受け手付きラムダを提供、PHP は同等の機能が標準で存在しない</li>
+        <li><strong>this の束縛</strong>: Kotlin は <code>this</code> が明確にレシーバを指す、PHP は <code>use</code> で変数をキャプチャ</li>
+        <li><strong>DSL構築</strong>: Kotlin は自然なDSL構築が可能、PHP は関数呼び出しベースの構築</li>
+      </ul>
+
+      <h2>2. 構文の理解（段階2）</h2>
+      <p>関数型を定義する際、先頭に <strong>受け手型</strong> を書き、<code>.</code> を挟んで矢印 <code>-&gt;</code> につなぎます。</p>
+      <pre class="code"><code>// 基本的な構文
+MutableList<Int>.() -> Unit
+
+// 戻り値がある場合
+String.() -> Int
+
+// 引数がある場合
+Int.(String) -> Boolean
+</code></pre>
+
+      <h3>PHPとの違い（構文）</h3>
+      <ul>
+        <li><strong>型宣言</strong>: Kotlin は <code>Receiver.() -> ReturnType</code> の構文、PHP は <code>callable</code> 型で表現</li>
+        <li><strong>受け手の明示</strong>: Kotlin は受け手型を明示的に指定、PHP は受け手の概念が存在しない</li>
+        <li><strong>型安全性</strong>: Kotlin はコンパイル時の型チェック、PHP は実行時の型チェック</li>
+      </ul>
+
+      <h2>3. 基本的な使用例（段階2）</h2>
+      <pre class="code"><code>class Canvas {
+    fun drawCircle() = println("🟠 Drawing a circle")
+    fun drawSquare() = println("🟥 Drawing a square")
+}
+
+fun render(block: Canvas.() -> Unit): Canvas {
+    val canvas = Canvas()
+    canvas.block()
+    return canvas
+}
+
+fun main() {
+    render {
+        drawCircle()
+        drawSquare()
+    }
+    // 出力:
+    // 🟠 Drawing a circle
+    // 🟥 Drawing a square
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本使用例）</h3>
+      <ul>
+        <li><strong>メソッド呼び出し</strong>: Kotlin は <code>drawCircle()</code> で直接呼び出し、PHP は <code>$canvas->drawCircle()</code> で明示的呼び出し</li>
+        <li><strong>コンテキスト</strong>: Kotlin は <code>this</code> が自動的に <code>Canvas</code> を指す、PHP は明示的なオブジェクト参照が必要</li>
+        <li><strong>可読性</strong>: Kotlin は自然な構文で読みやすい、PHP は冗長な構文になりがち</li>
+      </ul>
+
+      <h2>4. DSL構築の実例（段階3）</h2>
+      <p>受け手付きラムダを使うと、設定やビルダーパターンを自然な構文で書くことができます。</p>
+      <pre class="code"><code>class DatabaseConfig {
+    var host: String = "localhost"
+    var port: Int = 3306
+    var username: String = "root"
+    var password: String = ""
+    var database: String = "test"
+}
+
+fun database(block: DatabaseConfig.() -> Unit): DatabaseConfig {
+    val config = DatabaseConfig()
+    config.block()
+    return config
+}
+
+fun main() {
+    val config = database {
+        host = "192.168.1.100"
+        port = 5432
+        username = "admin"
+        password = "secret"
+        database = "production"
+    }
+    
+    println("Connecting to ${config.host}:${config.port}")
+    // 出力: Connecting to 192.168.1.100:5432
+}
+</code></pre>
+
+      <h3>PHPとの違い（DSL構築）</h3>
+      <ul>
+        <li><strong>設定構文</strong>: Kotlin は自然な代入構文、PHP は配列やメソッドチェーンでの設定</li>
+        <li><strong>型安全性</strong>: Kotlin はプロパティの型が保証される、PHP は動的型で実行時エラー</li>
+        <li><strong>IDE支援</strong>: Kotlin は自動補完や型チェックが効く、PHP は限定的なIDE支援</li>
+      </ul>
+
+      <h2>5. 拡張関数との組み合わせ（段階3）</h2>
+      <p>受け手付きラムダは拡張関数と組み合わせることで、さらに強力になります。</p>
+      <pre class="code"><code>class StringCollector {
+    private val list = mutableListOf<String>()
+    fun add(s: String) { list += s }
+    override fun toString() = list.joinToString(",")
+}
+
+fun collect(block: StringCollector.() -> Unit): String =
+    StringCollector().apply(block).toString()
+
+fun main() {
+    val res = collect {
+        add("A"); add("B")
+    }
+    println(res) // 出力: A,B
+}
+</code></pre>
+
+      <h3>PHPとの違い（拡張関数との組み合わせ）</h3>
+      <ul>
+        <li><strong>拡張関数の存在</strong>: Kotlin は拡張関数と受け手付きラムダの組み合わせ、PHP は拡張関数が存在しない</li>
+        <li><strong>メソッドチェーン</strong>: Kotlin は自然なメソッドチェーン、PHP は <code>return $this</code> パターン</li>
+        <li><strong>型安全な操作</strong>: Kotlin は型レベルでの操作保証、PHP は実行時の型チェック</li>
+      </ul>
+
+      <h2>6. 高階関数での活用（段階4）</h2>
+      <p>受け手付きラムダは高階関数の引数として渡すことで、再利用可能な処理を書くことができます。</p>
+      <pre class="code"><code>class StringBuilder {
+    private val sb = StringBuilder()
+    fun append(text: String) { sb.append(text) }
+    fun appendLine(text: String) { sb.append(text).append("\n") }
+    override fun toString() = sb.toString()
+}
+
+fun buildString(block: StringBuilder.() -> Unit): String =
+    StringBuilder().apply(block).toString()
+
+fun buildHtml(block: StringBuilder.() -> Unit): String =
+    buildString {
+        appendLine("<!DOCTYPE html>")
+        appendLine("<html>")
+        appendLine("<body>")
+        block()
+        appendLine("</body>")
+        appendLine("</html>")
+    }
+
+fun main() {
+    val html = buildHtml {
+        appendLine("<h1>Hello World</h1>")
+        appendLine("<p>This is a paragraph</p>")
+    }
+    println(html)
+    // 出力:
+    // <!DOCTYPE html>
+    // <html>
+    // <body>
+    // <h1>Hello World</h1>
+    // <p>This is a paragraph</p>
+    // </body>
+    // </html>
+}
+</code></pre>
+
+      <h3>PHPとの違い（高階関数での活用）</h3>
+      <ul>
+        <li><strong>関数型の扱い</strong>: Kotlin は受け手付きラムダを第一級の値として扱う、PHP は <code>callable</code> で近似</li>
+        <li><strong>再利用性</strong>: Kotlin は型安全な再利用可能な処理、PHP は動的な処理の再利用</li>
+        <li><strong>パフォーマンス</strong>: Kotlin はコンパイル時最適化、PHP は実行時処理</li>
+      </ul>
+
+      <h2>7. ネストした受け手付きラムダ（段階4）</h2>
+      <p>受け手付きラムダをネストさせることで、複雑なDSLを構築できます。</p>
+      <pre class="code"><code>class TableBuilder {
+    private val rows = mutableListOf<String>()
+    
+    fun row(block: RowBuilder.() -> Unit) {
+        val rowBuilder = RowBuilder()
+        rowBuilder.block()
+        rows += "<tr>${rowBuilder.content}</tr>"
+    }
+    
+    override fun toString() = "<table>${rows.joinToString("")}</table>"
+}
+
+class RowBuilder {
+    private val cells = mutableListOf<String>()
+    
+    fun cell(text: String) {
+        cells += "<td>$text</td>"
+    }
+    
+    val content: String get() = cells.joinToString("")
+}
+
+fun table(block: TableBuilder.() -> Unit): String =
+    TableBuilder().apply(block).toString()
+
+fun main() {
+    val html = table {
+        row {
+            cell("Name")
+            cell("Age")
+        }
+        row {
+            cell("Alice")
+            cell("25")
+        }
+    }
+    println(html)
+    // 出力: <table><tr><td>Name</td><td>Age</td></tr><tr><td>Alice</td><td>25</td></tr></table>
+}
+</code></pre>
+
+      <h3>PHPとの違い（ネストした受け手付きラムダ）</h3>
+      <ul>
+        <li><strong>ネストの自然さ</strong>: Kotlin は自然なネスト構文、PHP は複雑なネストになりがち</li>
+        <li><strong>スコープの管理</strong>: Kotlin は各レベルで <code>this</code> が明確、PHP は変数スコープの管理が複雑</li>
+        <li><strong>可読性</strong>: Kotlin は階層構造が明確、PHP は処理の流れが追跡しにくい</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たすDSLを作成してください：</p>
+      <ul>
+        <li>メニュー構築用のDSL</li>
+        <li>カテゴリとアイテムを階層的に定義</li>
+        <li>価格と説明を含む</li>
+        <li>受け手付きラムダを使用</li>
+      </ul>
+      <pre class="code"><code>// 以下のような構文でメニューを構築してください
+val menu = menu {
+    category("Appetizers") {
+        item("Spring Rolls", 8.99, "Fresh vegetables wrapped in rice paper")
+        item("Dumplings", 6.99, "Steamed dumplings with dipping sauce")
+    }
+    category("Main Dishes") {
+        item("Kung Pao Chicken", 15.99, "Spicy chicken with peanuts and vegetables")
+        item("Beef and Broccoli", 16.99, "Tender beef with fresh broccoli")
+    }
+}
+
+// 出力例：
+// Appetizers:
+//   - Spring Rolls ($8.99): Fresh vegetables wrapped in rice paper
+//   - Dumplings ($6.99): Steamed dumplings with dipping sauce
+// Main Dishes:
+//   - Kung Pao Chicken ($15.99): Spicy chicken with peanuts and vegetables
+//   - Beef and Broccoli ($16.99): Tender beef with fresh broccoli
+</code></pre>
+      <details class="solution">
+        <summary>解答例を表示</summary>
+        <pre class="code"><code>class MenuBuilder {
+    private val categories = mutableListOf<Category>()
+    
+    fun category(name: String, block: CategoryBuilder.() -> Unit) {
+        val categoryBuilder = CategoryBuilder(name)
+        categoryBuilder.block()
+        categories += categoryBuilder.build()
+    }
+    
+    fun build(): String = categories.joinToString("\n") { it.toString() }
+}
+
+class CategoryBuilder(private val name: String) {
+    private val items = mutableListOf<MenuItem>()
+    
+    fun item(name: String, price: Double, description: String) {
+        items += MenuItem(name, price, description)
+    }
+    
+    fun build(): Category = Category(name, items)
+}
+
+data class Category(val name: String, val items: List<MenuItem>) {
+    override fun toString(): String {
+        val itemsStr = items.joinToString("\n") { "  - ${it.name} ($${it.price}): ${it.description}" }
+        return "$name:\n$itemsStr"
+    }
+}
+
+data class MenuItem(val name: String, val price: Double, val description: String)
+
+fun menu(block: MenuBuilder.() -> Unit): String =
+    MenuBuilder().apply(block).build()
+
+fun main() {
+    val menu = menu {
+        category("Appetizers") {
+            item("Spring Rolls", 8.99, "Fresh vegetables wrapped in rice paper")
+            item("Dumplings", 6.99, "Steamed dumplings with dipping sauce")
+        }
+        category("Main Dishes") {
+            item("Kung Pao Chicken", 15.99, "Spicy chicken with peanuts and vegetables")
+            item("Beef and Broccoli", 16.99, "Tender beef with fresh broccoli")
+        }
+    }
+    
+    println(menu)
+    // 出力:
+    // Appetizers:
+    //   - Spring Rolls ($8.99): Fresh vegetables wrapped in rice paper
+    //   - Dumplings ($6.99): Steamed dumplings with dipping sauce
+    // Main Dishes:
+    //   - Kung Pao Chicken ($15.99): Spicy chicken with peanuts and vegetables
+    //   - Beef and Broccoli ($16.99): Tender beef with fresh broccoli
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-intermediate-lambdas-receiver.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Intermediate: Lambda expressions with receiver</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>受け手付きラムダは、KotlinのDSL構築能力を支える重要な機能です。段階的に学習することで、自然で読みやすいAPI設計が可能になります。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: 受け手付きラムダの目的と基本的な動作を理解</li>
+        <li><strong>構文の理解</strong>: <code>Receiver.() -> ReturnType</code> の構文を習得</li>
+        <li><strong>基本的な使用例</strong>: シンプルな受け手付きラムダの使用方法</li>
+        <li><strong>DSL構築</strong>: 設定やビルダーパターンでの活用方法</li>
+        <li><strong>拡張関数との組み合わせ</strong>: より強力なAPI構築の方法</li>
+        <li><strong>高階関数での活用</strong>: 再利用可能な処理の構築</li>
+        <li><strong>ネストした受け手付きラムダ</strong>: 複雑なDSL構築の方法</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>言語機能の充実度</strong>: Kotlinは受け手付きラムダを標準提供、PHPは同等機能が標準で存在しない</li>
+        <li><strong>DSL構築能力</strong>: Kotlinは自然なDSL構築が可能、PHPは関数呼び出しベースの構築</li>
+        <li><strong>型安全性</strong>: Kotlinはコンパイル時の型チェック、PHPは実行時の型チェック</li>
+        <li><strong>可読性</strong>: Kotlinは意図が明確で読みやすいコード、PHPは冗長な構文になりがち</li>
+        <li><strong>IDE支援</strong>: Kotlinは自動補完や型チェックが効く、PHPは限定的なIDE支援</li>
+        <li><strong>パフォーマンス</strong>: Kotlinはコンパイル時最適化、PHPは実行時処理</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>受け手付きラムダの概念を理解したら、次はクラスとインターフェースでオブジェクト指向プログラミングの基本を学びましょう。これにより、受け手付きラムダと組み合わせたより高度なAPI設計が可能になります。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./scope-functions.html">← 前へ: Scope functions</a>
+        <a class="next" href="./classes-and-interfaces.html">次へ: Classes and interfaces →</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><small>原典は Kotlin 公式ドキュメントをご確認ください。</small></div>
+    </footer>
+  </body>
+  </html>

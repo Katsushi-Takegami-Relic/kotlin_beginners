@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Classes | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container content">
+      <h1>Classes</h1>
+      <p class="lede">Kotlinのクラスとオブジェクトの定義、継承、インターフェースなどの基本概念と使用方法を学びます。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>Kotlinのクラスは、オブジェクト指向プログラミングの基本となるデータ構造とメソッドを定義するための重要な機能です。Javaと似た構文を持ちますが、Kotlinらしい特徴があります。</p>
+
+      <pre class="code"><code>// 基本的なクラスの定義と使用
+fun main() {
+    // クラスのインスタンス作成
+    val person = Person("Alice", 25)
+    
+    // プロパティへのアクセス
+    println("Name: ${person.name}, Age: ${person.age}")
+    // 出力: Name: Alice, Age: 25
+    
+    // メソッドの呼び出し
+    person.greet()
+    // 出力: Hello, my name is Alice and I am 25 years old
+    person.haveBirthday()
+    // 出力: Happy birthday! Now I am 26 years old
+    
+    // 更新後の状態
+    println("After birthday: ${person.name} is ${person.age} years old")
+    // 出力: After birthday: Alice is 26 years old
+}
+
+// 基本的なクラス定義
+class Person(val name: String, var age: Int) {
+    
+    // メソッドの定義
+    fun greet() {
+        println("Hello, my name is $name and I am $age years old")
+    }
+    
+    fun haveBirthday() {
+        age++
+        println("Happy birthday! Now I am $age years old")
+    }
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>クラスの概念</strong>: Kotlin は <code>class</code> キーワードでクラス定義、PHP は <code>class</code> キーワードでクラス定義</li>
+        <li><strong>プロパティの定義</strong>: Kotlin は <code>val name: String</code> でプロパティ定義、PHP は <code>public $name;</code> でプロパティ定義</li>
+        <li><strong>コンストラクタ</strong>: Kotlin はクラス名の後にパラメータ、PHP は <code>__construct()</code> メソッド</li>
+      </ul>
+
+      <h2>2. コンストラクタの詳細（段階2）</h2>
+      <p>Kotlinのコンストラクタは、クラスのインスタンスを作成する際に呼び出される特殊なメソッドです。主コンストラクタと副コンストラクタの両方を持つことができます。</p>
+      <pre class="code"><code>class Person(
+    val name: String,
+    var age: Int,
+    val email: String = ""
+) {
+    // 初期化ブロック
+    init {
+        require(age >= 0) { "Age cannot be negative" }
+        require(name.isNotBlank()) { "Name cannot be blank" }
+    }
+    
+    // 副コンストラクタ
+    constructor(name: String, age: Int) : this(name, age, "")
+    
+    // デフォルトコンストラクタ
+    constructor() : this("Unknown", 0, "")
+    
+    fun introduce() {
+        println("Hi, I'm $name, $age years old")
+        if (email.isNotEmpty()) {
+            println("Contact me at: $email")
+        }
+    }
+}
+
+fun main() {
+    // 主コンストラクタの使用
+    val person1 = Person("Alice", 25, "alice@example.com")
+    person1.introduce()
+    // 出力:
+    // Hi, I'm Alice, 25 years old
+    // Contact me at: alice@example.com
+    
+    // 副コンストラクタの使用
+    val person2 = Person("Bob", 30)
+    person2.introduce()
+    // 出力: Hi, I'm Bob, 30 years old
+    
+    // デフォルトコンストラクタの使用
+    val person3 = Person()
+    person3.introduce()
+    // 出力: Hi, I'm Unknown, 0 years old
+}
+</code></pre>
+
+      <h3>PHPとの違い（コンストラクタの詳細）</h3>
+      <ul>
+        <li><strong>主コンストラクタ</strong>: Kotlin はクラス名の後にパラメータ、PHP は <code>__construct()</code> メソッド</li>
+        <li><strong>副コンストラクタ</strong>: Kotlin は <code>constructor</code> キーワード、PHP は複数のコンストラクタを直接定義不可</li>
+        <li><strong>初期化ブロック</strong>: Kotlin は <code>init</code> ブロック、PHP はコンストラクタ内で初期化処理</li>
+        <li><strong>パラメータのデフォルト値</strong>: Kotlin は <code>email: String = ""</code> でデフォルト値、PHP はコンストラクタ内でデフォルト値設定</li>
+      </ul>
+
+      <h2>3. プロパティの詳細（段階3）</h2>
+      <p>Kotlinのプロパティは、クラスのデータを表すために使用されます。<code>val</code>と<code>var</code>の2つのキーワードがあり、それぞれ値の変更が可能かどうかを示します。</p>
+      <pre class="code"><code>class Rectangle(
+    private val width: Double,
+    private val height: Double
+) {
+    // 計算プロパティ
+    val area: Double
+        get() = width * height
+    
+    val perimeter: Double
+        get() = 2 * (width + height)
+    
+    // カスタムゲッターとセッター
+    var description: String = ""
+        get() = "Rectangle: ${width}x${height}, Area: $area"
+        set(value) {
+            field = value.uppercase()
+        }
+    
+    // 遅延初期化プロパティ
+    lateinit var color: String
+    
+    // 遅延評価プロパティ
+    val diagonal: Double by lazy {
+        kotlin.math.sqrt(width * width + height * height)
+    }
+    
+    fun setColor(newColor: String) {
+        color = newColor
+    }
+    
+    fun getInfo(): String {
+        return if (::color.isInitialized) {
+            "$description, Color: $color"
+        } else {
+            "$description, Color: Not set"
+        }
+    }
+}
+
+fun main() {
+    val rectangle = Rectangle(5.0, 3.0)
+    
+    // 計算プロパティの使用
+    println("Area: ${rectangle.area}")
+    // 出力: Area: 15.0
+    println("Perimeter: ${rectangle.perimeter}")
+    // 出力: Perimeter: 16.0
+    println("Diagonal: ${rectangle.diagonal}")
+    // 出力: Diagonal: 5.830951894845301
+    
+    // カスタムセッターの使用
+    rectangle.description = "My rectangle"
+    println("Description: ${rectangle.description}")
+    // 出力: Description: MY RECTANGLE
+    
+    // 遅延初期化プロパティの使用
+    rectangle.setColor("Blue")
+    println("Info: ${rectangle.getInfo()}")
+    // 出力: Info: MY RECTANGLE, Color: Blue
+}
+</code></pre>
+
+      <h3>PHPとの違い（プロパティの詳細）</h3>
+      <ul>
+        <li><strong>計算プロパティ</strong>: Kotlin は <code>get()</code> で計算プロパティ、PHP は <code>get</code> メソッドで計算プロパティ</li>
+        <li><strong>カスタムセッター</strong>: Kotlin は <code>set(value)</code> でカスタムセッター、PHP は <code>set</code> メソッドでカスタムセッター</li>
+        <li><strong>遅延初期化</strong>: Kotlin は <code>lateinit</code> で遅延初期化、PHP は遅延初期化の概念なし</li>
+        <li><strong>遅延評価</strong>: Kotlin は <code>by lazy</code> で遅延評価、PHP は遅延評価の概念なし</li>
+      </ul>
+
+      <h2>4. メソッドの詳細（段階4）</h2>
+      <p>Kotlinのメソッドは、クラスの機能を実装するために使用されます。インスタンスメソッド、オーバーロード、可変長引数、拡張関数など、多様な形式があります。</p>
+      <pre class="code"><code>class Calculator {
+    // インスタンスメソッド
+    fun add(a: Int, b: Int): Int {
+        return a + b
+    }
+    
+    // メソッドのオーバーロード
+    fun add(a: Double, b: Double): Double {
+        return a + b
+    }
+    
+    fun add(a: Int, b: Int, c: Int): Int {
+        return a + b + c
+    }
+    
+    // 可変長引数を持つメソッド
+    fun sum(vararg numbers: Int): Int {
+        return numbers.sum()
+    }
+    
+    // デフォルト値を持つメソッド
+    fun multiply(a: Int, b: Int, round: Boolean = false): Any {
+        val result = a * b
+        return if (round) result.toDouble() else result
+    }
+    
+    // 拡張関数
+    fun Int.times(operation: () -> Unit) {
+        repeat(this) { operation() }
+    }
+    
+    // 内部クラス
+    inner class History {
+        private val operations = mutableListOf<String>()
+        
+        fun addOperation(operation: String) {
+            operations.add(operation)
+        }
+        
+        fun showHistory() {
+            println("Operation History:")
+            operations.forEachIndexed { index, op ->
+                println("${index + 1}. $op")
+            }
+        }
+    }
+    
+    // コンパニオンオブジェクト
+    companion object {
+        const val PI = 3.14159
+        
+        fun create(): Calculator {
+            return Calculator()
+        }
+        
+        fun calculateCircleArea(radius: Double): Double {
+            return PI * radius * radius
+        }
+    }
+}
+
+// 拡張関数
+fun Calculator.subtract(a: Int, b: Int): Int {
+    return a - b
+}
+
+fun main() {
+    val calculator = Calculator()
+    
+    // 基本的なメソッド呼び出し
+    println("Addition: ${calculator.add(5, 3)}")
+    // 出力: Addition: 8
+    println("Double addition: ${calculator.add(5.5, 3.3)}")
+    // 出力: Double addition: 8.8
+    println("Triple addition: ${calculator.add(1, 2, 3)}")
+    // 出力: Triple addition: 6
+    
+    // 可変長引数メソッド
+    println("Sum: ${calculator.sum(1, 2, 3, 4, 5)}")
+    // 出力: Sum: 15
+    
+    // デフォルト値を持つメソッド
+    println("Multiply: ${calculator.multiply(4, 5)}")
+    // 出力: Multiply: 20
+    println("Multiply with round: ${calculator.multiply(4, 5, true)}")
+    // 出力: Multiply with round: 20.0
+    
+    // 拡張関数の使用
+    println("Subtraction: ${calculator.subtract(10, 3)}")
+    // 出力: Subtraction: 7
+    
+    // 内部クラスの使用
+    val history = calculator.History()
+    history.addOperation("5 + 3 = 8")
+    history.addOperation("4 * 5 = 20")
+    history.showHistory()
+    // 出力:
+    // Operation History:
+    // 1. 5 + 3 = 8
+    // 2. 4 * 5 = 20
+    
+    // コンパニオンオブジェクトの使用
+    println("PI: ${Calculator.PI}")
+    // 出力: PI: 3.14159
+    println("Circle area: ${Calculator.calculateCircleArea(5.0)}")
+    // 出力: Circle area: 78.53975
+    
+    // 拡張関数の使用
+    3.times { println("Hello!") }
+    // 出力:
+    // Hello!
+    // Hello!
+    // Hello!
+}
+</code></pre>
+
+      <h3>PHPとの違い（メソッドの詳細）</h3>
+      <ul>
+        <li><strong>メソッドのオーバーロード</strong>: Kotlin は同じ名前で異なるパラメータ、PHP はメソッドのオーバーロード不可</li>
+        <li><strong>可変長引数</strong>: Kotlin は <code>vararg numbers: Int</code> で可変長引数、PHP は <code>...$numbers</code> で可変長引数</li>
+        <li><strong>拡張関数</strong>: Kotlin は <code>fun Calculator.subtract</code> で拡張関数、PHP は拡張関数の概念なし</li>
+        <li><strong>内部クラス</strong>: Kotlin は <code>inner class</code> で内部クラス、PHP は内部クラスの概念なし</li>
+        <li><strong>コンパニオンオブジェクト</strong>: Kotlin は <code>companion object</code> で静的メンバー、PHP は <code>static</code> キーワード</li>
+      </ul>
+
+      <h2>5. 継承とインターフェース（段階4）</h2>
+      <p>Kotlinは単一継承をサポートしており、複数のインターフェースを実装することができます。継承とインターフェースを使用することで、コードの再利用性と拡張性を向上させることができます。</p>
+      <pre class="code"><code>// 基底クラス
+open class Animal(
+    open val name: String,
+    open var age: Int
+) {
+    open fun makeSound() {
+        println("Some animal sound")
+        // 出力: Some animal sound
+    }
+    
+    open fun move() {
+        println("$name is moving")
+        // 出力例: Fluffy is moving
+    }
+    
+    fun sleep() {
+        println("$name is sleeping")
+        // 出力例: Fluffy is sleeping
+    }
+}
+
+// インターフェース
+interface Flyable {
+    fun fly()
+    val maxAltitude: Int
+        get() = 1000
+}
+
+interface Swimmable {
+    fun swim()
+    val maxDepth: Int
+        get() = 100
+}
+
+// 継承とインターフェースの実装
+class Bird(
+    name: String,
+    age: Int,
+    val wingSpan: Double
+) : Animal(name, age), Flyable {
+    
+    override fun makeSound() {
+        println("$name chirps")
+        // 出力例: Tweety chirps
+    }
+    
+    override fun move() {
+        println("$name is flying")
+        // 出力例: Tweety is flying
+    }
+    
+    override fun fly() {
+        println("$name is flying at max altitude $maxAltitude")
+        // 出力例: Tweety is flying at max altitude 1000
+    }
+    
+    fun buildNest() {
+        println("$name is building a nest")
+        // 出力例: Tweety is building a nest
+    }
+}
+
+class Fish(
+    name: String,
+    age: Int,
+    val finCount: Int
+) : Animal(name, age), Swimmable {
+    
+    override fun makeSound() {
+        println("$name makes bubble sounds")
+        // 出力例: Nemo makes bubble sounds
+    }
+    
+    override fun move() {
+        println("$name is swimming")
+        // 出力例: Nemo is swimming
+    }
+    
+    override fun swim() {
+        println("$name is swimming at max depth $maxDepth")
+        // 出力例: Nemo is swimming at max depth 100
+    }
+    
+    fun layEggs() {
+        println("$name is laying eggs")
+        // 出力例: Nemo is laying eggs
+    }
+}
+
+// 抽象クラス
+abstract class Vehicle(
+    open val brand: String,
+    open val model: String
+) {
+    abstract fun start()
+    abstract fun stop()
+    
+    open fun getInfo(): String {
+        return "$brand $model"
+    }
+}
+
+class Car(
+    brand: String,
+    model: String,
+    val color: String
+) : Vehicle(brand, model) {
+    
+    override fun start() {
+        println("$brand $model is starting")
+    }
+    
+    override fun stop() {
+        println("$brand $model is stopping")
+    }
+    
+    override fun getInfo(): String {
+        return "${super.getInfo()}, Color: $color"
+    }
+}
+
+fun main() {
+    // 継承の使用
+    val bird = Bird("Sparrow", 2, 20.0)
+    bird.makeSound()
+    // 出力: Sparrow chirps
+    bird.move()
+    // 出力: Sparrow is flying
+    bird.fly()
+    // 出力: Sparrow is flying at max altitude 1000
+    bird.buildNest()
+    // 出力: Sparrow is building a nest
+    
+    val fish = Fish("Goldfish", 1, 4)
+    fish.makeSound()
+    // 出力: Goldfish makes bubble sounds
+    fish.move()
+    // 出力: Goldfish is swimming
+    fish.swim()
+    // 出力: Goldfish is swimming at max depth 100
+    fish.layEggs()
+    // 出力: Goldfish is laying eggs
+    
+    // 抽象クラスの使用
+    val car = Car("Toyota", "Camry", "Red")
+    car.start()
+    // 出力: Toyota Camry is starting
+    car.stop()
+    // 出力: Toyota Camry is stopping
+    println("Car info: ${car.getInfo()}")
+    // 出力: Car info: Toyota Camry, Color: Red
+    
+    // ポリモーフィズム
+    val animals: List<Animal> = listOf(bird, fish)
+    animals.forEach { animal ->
+        animal.makeSound()
+        animal.move()
+    }
+    // 出力:
+    // Sparrow chirps
+    // Sparrow is flying
+    // Goldfish makes bubble sounds
+    // Goldfish is swimming
+}
+</code></pre>
+
+      <h3>PHPとの違い（継承とインターフェース）</h3>
+      <ul>
+        <li><strong>継承</strong>: Kotlin は <code>open class</code> で継承可能、PHP は <code>final class</code> で継承不可</li>
+        <li><strong>オーバーライド</strong>: Kotlin は <code>override</code> キーワード必須、PHP は <code>override</code> キーワード任意</li>
+        <li><strong>インターフェース</strong>: Kotlin は <code>interface</code> でインターフェース定義、PHP は <code>interface</code> でインターフェース定義</li>
+        <li><strong>抽象クラス</strong>: Kotlin は <code>abstract class</code> で抽象クラス定義、PHP は <code>abstract class</code> で抽象クラス定義</li>
+        <li><strong>ポリモーフィズム</strong>: Kotlin は型安全なポリモーフィズム、PHP は動的型のポリモーフィズム</li>
+      </ul>
+
+      <h2>6. データクラスとオブジェクト（段階5）</h2>
+      <p>Kotlinには、データクラスやオブジェクトなど、特殊なクラスがあります。これらを使用することで、より効率的で読みやすいコードを書くことができます。</p>
+      <pre class="code"><code>// データクラス
+data class User(
+    val id: Int,
+    val name: String,
+    val email: String,
+    val age: Int
+) {
+    // データクラス内でメソッドも定義可能
+    fun isAdult(): Boolean = age >= 18
+    
+    fun getDisplayName(): String = "$name (ID: $id)"
+}
+
+// シールクラス（制限された継承階層）
+sealed class Result<out T> {
+    data class Success<T>(val data: T) : Result<T>()
+    data class Error(val message: String) : Result<Nothing>()
+    object Loading : Result<Nothing>()
+}
+
+// オブジェクト（シングルトン）
+object DatabaseConnection {
+    private var connectionCount = 0
+    
+    fun connect(): String {
+        connectionCount++
+        return "Connected to database (Connection #$connectionCount)"
+    }
+    
+    fun disconnect() {
+        println("Disconnected from database")
+    }
+    
+    fun getConnectionCount(): Int = connectionCount
+}
+
+// オブジェクト式（無名オブジェクト）
+interface Clickable {
+    fun click()
+}
+
+fun createClickable(label: String): Clickable {
+    return object : Clickable {
+        override fun click() {
+            println("Clicked: $label")
+        }
+    }
+}
+
+// 列挙クラス
+enum class Color(val rgb: Int) {
+    RED(0xFF0000),
+    GREEN(0x00FF00),
+    BLUE(0x0000FF);
+    
+    fun getHexCode(): String = "#${rgb.toString(16).uppercase()}"
+}
+
+fun main() {
+    // データクラスの使用
+    val user1 = User(1, "Alice", "alice@example.com", 25)
+    val user2 = User(1, "Alice", "alice@example.com", 25)
+    
+    println("User: ${user1.getDisplayName()}")
+    // 出力: User: Alice (ID: 1)
+    println("Is adult: ${user1.isAdult()}")
+    // 出力: Is adult: true
+    println("Users are equal: ${user1 == user2}")
+    // 出力: Users are equal: true
+    println("User copy: ${user1.copy(age = 26)}")
+    // 出力: User copy: User(id=1, name=Alice, email=alice@example.com, age=26)
+    
+    // シールクラスの使用
+    val result: Result<String> = Result.Success("Data loaded successfully")
+    
+    when (result) {
+        is Result.Success -> println("Success: ${result.data}")
+        // 出力: Success: Data loaded successfully
+        is Result.Error -> println("Error: ${result.message}")
+        is Result.Loading -> println("Loading...")
+    }
+    
+    // オブジェクトの使用
+    println(DatabaseConnection.connect())
+    // 出力: Connected to database (Connection #1)
+    println(DatabaseConnection.connect())
+    // 出力: Connected to database (Connection #2)
+    println("Total connections: ${DatabaseConnection.getConnectionCount()}")
+    // 出力: Total connections: 2
+    
+    // オブジェクト式の使用
+    val clickable = createClickable("Submit Button")
+    clickable.click()
+    // 出力: Clicked: Submit Button
+    
+    // 列挙クラスの使用
+    val color = Color.RED
+    println("Color: $color, Hex: ${color.getHexCode()}")
+    // 出力: Color: RED, Hex: #FF0000
+    
+    // 列挙クラスの反復
+    Color.values().forEach { color ->
+        println("${color.name}: ${color.getHexCode()}")
+    }
+    // 出力:
+    // RED: #FF0000
+    // GREEN: #00FF00
+    // BLUE: #0000FF
+}
+</code></pre>
+
+      <h3>PHPとの違い（データクラスとオブジェクト）</h3>
+      <ul>
+        <li><strong>データクラス</strong>: Kotlin は <code>data class</code> で自動生成メソッド、PHP は手動でメソッド実装</li>
+        <li><strong>シールクラス</strong>: Kotlin は <code>sealed class</code> で制限された継承、PHP はシールクラスの概念なし</li>
+        <li><strong>オブジェクト</strong>: Kotlin は <code>object</code> でシングルトン、PHP はクラスでシングルトンパターン実装</li>
+        <li><strong>オブジェクト式</strong>: Kotlin は無名オブジェクト作成、PHP は無名クラス作成</li>
+        <li><strong>列挙クラス</strong>: Kotlin は <code>enum class</code> でメソッド付き列挙、PHP は <code>enum</code> でメソッド付き列挙（PHP 8.1+）</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たす <code>BankAccount</code> クラスを作成してください：</p>
+      <ul>
+        <li>口座番号、口座名義人、残高の管理</li>
+        <li>入金、出金、残高照会の機能</li>
+        <li>取引履歴の記録と表示</li>
+        <li>口座の種類（普通、当座）の管理</li>
+        <li>適切なクラス設計と継承の使用</li>
+      </ul>
+      <pre class="code"><code>// ここにコードを書いてください
+
+fun main() {
+    val account = BankAccount("1234567890", "Alice Johnson", 1000.0)
+    
+    account.deposit(500.0)
+    account.withdraw(200.0)
+    account.showBalance()
+    account.showTransactionHistory()
+}
+</code></pre>
+      <details class="solution">
+        <summary>解答例を表示</summary>
+        <pre class="code"><code>// 取引履歴を表すデータクラス
+data class Transaction(
+    val id: Int,
+    val type: String,
+    val amount: Double,
+    val balance: Double,
+    val timestamp: Long = System.currentTimeMillis()
+)
+
+// 口座の種類を表す列挙クラス
+enum class AccountType(val description: String, val minimumBalance: Double) {
+    REGULAR("普通口座", 0.0),
+    CHECKING("当座口座", -10000.0)
+}
+
+// 口座の基底クラス
+abstract class BankAccount(
+    val accountNumber: String,
+    val accountHolder: String,
+    var balance: Double,
+    val accountType: AccountType
+) {
+    private val transactions = mutableListOf<Transaction>()
+    private var transactionId = 1
+    
+    // 入金
+    fun deposit(amount: Double): Boolean {
+        if (amount > 0) {
+            balance += amount
+            addTransaction("入金", amount)
+            println("入金完了: $${String.format("%.2f", amount)}")
+            // 出力例: 入金完了: $500.00
+            return true
+        }
+        println("入金額は正の数である必要があります")
+        // 出力: 入金額は正の数である必要があります
+        return false
+    }
+    
+    // 出金
+    fun withdraw(amount: Double): Boolean {
+        if (amount > 0 && canWithdraw(amount)) {
+            balance -= amount
+            addTransaction("出金", -amount)
+            println("出金完了: $${String.format("%.2f", amount)}")
+            // 出力例: 出金完了: $200.00
+            return true
+        }
+        println("出金できません: 残高不足または無効な金額")
+        // 出力: 出金できません: 残高不足または無効な金額
+        return false
+    }
+    
+    // 出金可能かチェック
+    protected open fun canWithdraw(amount: Double): Boolean {
+        return balance - amount >= accountType.minimumBalance
+    }
+    
+    // 取引履歴の追加
+    private fun addTransaction(type: String, amount: Double) {
+        val transaction = Transaction(transactionId++, type, amount, balance)
+        transactions.add(transaction)
+    }
+    
+    // 残高照会
+    fun showBalance() {
+        println("=== 口座情報 ===")
+        println("口座番号: $accountNumber")
+        println("口座名義人: $accountHolder")
+        println("口座種類: ${accountType.description}")
+        println("現在の残高: $${String.format("%.2f", balance)}")
+        println("最小残高: $${String.format("%.2f", accountType.minimumBalance)}")
+        // 出力例:
+        // === 口座情報 ===
+        // 口座番号: 1234567890
+        // 口座名義人: Alice Johnson
+        // 口座種類: 普通口座
+        // 現在の残高: $1300.00
+        // 最小残高: $0.00
+    }
+    
+    // 取引履歴の表示
+    fun showTransactionHistory() {
+        println("\n=== 取引履歴 ===")
+        if (transactions.isEmpty()) {
+            println("取引履歴がありません")
+            return
+        }
+        
+        transactions.forEach { transaction ->
+            val date = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+                .format(java.util.Date(transaction.timestamp))
+            println("${transaction.id}. $date - ${transaction.type}: $${String.format("%.2f", transaction.amount)} (残高: $${String.format("%.2f", transaction.balance)})")
+        }
+        // 出力例:
+        // === 取引履歴 ===
+        // 1. 2024-01-15 14:30:15 - 入金: $500.00 (残高: $1500.00)
+        // 2. 2024-01-15 14:30:16 - 出金: $-200.00 (残高: $1300.00)
+    }
+    
+    // 取引履歴の取得
+    fun getTransactions(): List<Transaction> = transactions.toList()
+    
+    // 口座情報の取得
+    fun getAccountInfo(): Map<String, Any> {
+        return mapOf(
+            "accountNumber" to accountNumber,
+            "accountHolder" to accountHolder,
+            "balance" to balance,
+            "accountType" to accountType.description,
+            "transactionCount" to transactions.size
+        )
+    }
+}
+
+// 普通口座クラス
+class RegularAccount(
+    accountNumber: String,
+    accountHolder: String,
+    balance: Double
+) : BankAccount(accountNumber, accountHolder, balance, AccountType.REGULAR) {
+    
+    // 普通口座は残高が0未満にならない
+    override fun canWithdraw(amount: Double): Boolean {
+        return balance - amount >= 0
+    }
+}
+
+// 当座口座クラス
+class CheckingAccount(
+    accountNumber: String,
+    accountHolder: String,
+    balance: Double
+) : BankAccount(accountNumber, accountHolder, balance, AccountType.CHECKING) {
+    
+    // 当座口座は一定の限度まで借り入れ可能
+    override fun canWithdraw(amount: Double): Boolean {
+        return balance - amount >= -10000.0
+    }
+    
+    // 当座口座専用の機能
+    fun getAvailableCredit(): Double {
+        return 10000.0 + balance
+    }
+}
+
+// 銀行管理クラス
+class BankManager {
+    private val accounts = mutableMapOf<String, BankAccount>()
+    
+    fun createAccount(
+        accountType: AccountType,
+        accountNumber: String,
+        accountHolder: String,
+        initialBalance: Double
+    ): BankAccount {
+        val account = when (accountType) {
+            AccountType.REGULAR -> RegularAccount(accountNumber, accountHolder, initialBalance)
+            AccountType.CHECKING -> CheckingAccount(accountNumber, accountHolder, initialBalance)
+        }
+        
+        accounts[accountNumber] = account
+        println("口座作成完了: ${accountType.description}")
+        // 出力例: 口座作成完了: 普通口座
+        return account
+    }
+    
+    fun getAccount(accountNumber: String): BankAccount? {
+        return accounts[accountNumber]
+    }
+    
+    fun getAllAccounts(): List<BankAccount> = accounts.values.toList()
+    
+    fun getTotalBalance(): Double {
+        return accounts.values.sumOf { it.balance }
+    }
+    
+    fun showBankSummary() {
+        println("\n=== 銀行概要 ===")
+        println("総口座数: ${accounts.size}")
+        println("総残高: $${String.format("%.2f", getTotalBalance())}")
+        
+        val accountTypeCounts = accounts.values.groupBy { it.accountType }.mapValues { it.value.size }
+        accountTypeCounts.forEach { (type, count) ->
+            println("${type.description}: $count口座")
+        }
+        // 出力例:
+        // === 銀行概要 ===
+        // 総口座数: 2
+        // 総残高: $1800.00
+        // 普通口座: 1口座
+        // 当座口座: 1口座
+    }
+}
+
+fun main() {
+    val bankManager = BankManager()
+    
+    // 口座の作成
+    val regularAccount = bankManager.createAccount(
+        AccountType.REGULAR,
+        "1234567890",
+        "Alice Johnson",
+        1000.0
+    )
+    // 出力: 口座作成完了: 普通口座
+    
+    val checkingAccount = bankManager.createAccount(
+        AccountType.CHECKING,
+        "0987654321",
+        "Bob Smith",
+        500.0
+    )
+    // 出力: 口座作成完了: 当座口座
+    
+    // 取引の実行
+    println("\n=== 普通口座の取引 ===")
+    regularAccount.deposit(500.0)
+    // 出力: 入金完了: $500.00
+    regularAccount.withdraw(200.0)
+    // 出力: 出金完了: $200.00
+    regularAccount.withdraw(2000.0) // 残高不足で失敗
+    // 出力: 出金できません: 残高不足または無効な金額
+    regularAccount.showBalance()
+    regularAccount.showTransactionHistory()
+    
+    println("\n=== 当座口座の取引 ===")
+    checkingAccount.deposit(300.0)
+    // 出力: 入金完了: $300.00
+    checkingAccount.withdraw(800.0) // 限度内で成功
+    // 出力: 出金完了: $800.00
+    checkingAccount.withdraw(500.0) // 限度内で成功
+    // 出力: 出金完了: $500.00
+    checkingAccount.showBalance()
+    checkingAccount.showTransactionHistory()
+    
+    // 当座口座の利用可能枠確認
+    if (checkingAccount is CheckingAccount) {
+        println("利用可能枠: $${String.format("%.2f", checkingAccount.getAvailableCredit())}")
+        // 出力例: 利用可能枠: $500.00
+    }
+    
+    // 銀行概要の表示
+    bankManager.showBankSummary()
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-classes.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Classes</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>クラスは、Kotlinでオブジェクト指向プログラミングを実現するための重要な機能です。段階的に学習することで、基本的なクラス定義から高度な継承とポリモーフィズムまで、幅広い用途で活用できます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: クラスの定義、プロパティ、メソッドの基本</li>
+        <li><strong>コンストラクタの詳細</strong>: 主コンストラクタ、副コンストラクタ、初期化ブロック</li>
+        <li><strong>プロパティの詳細</strong>: val/var、計算プロパティ、カスタムゲッター/セッター、遅延初期化</li>
+        <li><strong>メソッドの詳細</strong>: インスタンスメソッド、オーバーロード、可変長引数、拡張関数</li>
+        <li><strong>継承とインターフェース</strong>: 単一継承、インターフェース実装、抽象クラス、ポリモーフィズム</li>
+        <li><strong>データクラスとオブジェクト</strong>: データクラス、シールクラス、オブジェクト、列挙クラス</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>クラスの定義</strong>: Kotlinはclassキーワードでクラス定義、PHPはclassキーワードでクラス定義</li>
+        <li><strong>プロパティの定義</strong>: Kotlinはval name: Stringでプロパティ定義、PHPはpublic $name;でプロパティ定義</li>
+        <li><strong>コンストラクタ</strong>: Kotlinはクラス名の後にパラメータ、PHPは__construct()メソッド</li>
+        <li><strong>メソッドのオーバーロード</strong>: Kotlinは同じ名前で異なるパラメータ、PHPはメソッドのオーバーロード不可</li>
+        <li><strong>拡張関数</strong>: Kotlinは拡張関数の概念、PHPは拡張関数の概念なし</li>
+        <li><strong>データクラス</strong>: Kotlinはdata classで自動生成メソッド、PHPは手動でメソッド実装</li>
+        <li><strong>シールクラス</strong>: Kotlinはsealed classで制限された継承、PHPはシールクラスの概念なし</li>
+        <li><strong>オブジェクト</strong>: Kotlinはobjectでシングルトン、PHPはクラスでシングルトンパターン実装</li>
+        <li><strong>継承</strong>: Kotlinはopen classで継承可能、PHPはfinal classで継承不可</li>
+        <li><strong>オーバーライド</strong>: Kotlinはoverrideキーワード必須、PHPはoverrideキーワード任意</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>クラスの基本を理解したら、次はnull安全性、拡張関数、コルーチンなど、Kotlinの高度な機能を学びましょう。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./functions.html">← 前へ: Functions</a>
+        <a class="next" href="./null-safety.html">次へ: Null safety →</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><small>原典は Kotlin 公式ドキュメントをご確認ください。</small></div>
+    </footer>
+  </body>
+  </html>

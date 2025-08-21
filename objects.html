@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Objects | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container content">
+      <h1>Objects</h1>
+      <p class="lede">オブジェクト宣言、コンパニオンオブジェクト、匿名オブジェクトなど、Kotlin特有のオブジェクト関連の機能を学びます。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>Kotlinのオブジェクトは、シングルトンパターンやユーティリティクラス、匿名オブジェクトの作成など、様々な用途で使用される重要な機能です。</p>
+
+      <pre class="code"><code>// オブジェクト宣言（シングルトン）
+object DatabaseConnection {
+    private var connectionCount = 0
+    
+    fun connect() {
+        connectionCount++
+        println("Connected to database. Total connections: $connectionCount")
+    }
+    
+    fun disconnect() {
+        if (connectionCount > 0) {
+            connectionCount--
+            println("Disconnected from database. Remaining connections: $connectionCount")
+        }
+    }
+}
+
+fun main() {
+    DatabaseConnection.connect()  // 出力: Connected to database. Total connections: 1
+    DatabaseConnection.connect()  // 出力: Connected to database. Total connections: 2
+    DatabaseConnection.disconnect() // 出力: Disconnected from database. Remaining connections: 1
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>オブジェクト宣言の存在</strong>: Kotlin は <code>object</code> キーワードでシングルトンを直接宣言、PHP はオブジェクト宣言が存在しない</li>
+        <li><strong>シングルトンパターン</strong>: Kotlin は言語レベルでシングルトンをサポート、PHP は手動でシングルトンパターンを実装</li>
+        <li><strong>インスタンス化</strong>: Kotlin はオブジェクト宣言で自動的にインスタンス化、PHP は手動でインスタンス化</li>
+      </ul>
+
+      <h2>2. オブジェクト宣言（段階2）</h2>
+      <p>オブジェクト宣言は、シングルトンオブジェクトを作成する最も簡単な方法です。クラスと同様にプロパティやメソッドを持つことができます。</p>
+      <pre class="code"><code>object Logger {
+    private val logs = mutableListOf<String>()
+    
+    fun log(message: String) {
+        val timestamp = java.time.LocalDateTime.now()
+        logs.add("[$timestamp] $message")
+        println("[$timestamp] $message")
+    }
+    
+    fun getLogs(): List<String> = logs.toList()
+    
+    fun clearLogs() {
+        logs.clear()
+        println("Logs cleared")
+    }
+}
+
+fun main() {
+    Logger.log("Application started")
+    Logger.log("User logged in")
+    Logger.log("Data processed")
+    
+    println("Total logs: ${Logger.getLogs().size}") // 出力: Total logs: 3
+    
+    Logger.clearLogs() // 出力: Logs cleared
+    println("Logs after clearing: ${Logger.getLogs().size}") // 出力: Logs after clearing: 0
+}
+</code></pre>
+
+      <h3>PHPとの違い（オブジェクト宣言）</h3>
+      <ul>
+        <li><strong>シングルトンの実装</strong>: Kotlin は <code>object</code> で自動的にシングルトン、PHP は静的プロパティとプライベートコンストラクタで実装</li>
+        <li><strong>スレッド安全性</strong>: Kotlin はオブジェクト宣言でスレッド安全なシングルトン、PHP は手動でのスレッド安全性確保</li>
+        <li><strong>メモリ管理</strong>: Kotlin はオブジェクト宣言で効率的なメモリ管理、PHP は手動でのメモリ管理</li>
+      </ul>
+
+      <h2>3. コンパニオンオブジェクト（段階2）</h2>
+      <p>コンパニオンオブジェクトは、クラスに関連する静的メンバーを定義するために使用されます。Javaの静的メンバーに相当します。</p>
+      <pre class="code"><code>class User(val id: Int, val name: String) {
+    companion object {
+        private var nextId = 1
+        
+        fun createUser(name: String): User {
+            return User(nextId++, name)
+        }
+        
+        fun getTotalUsers(): Int = nextId - 1
+        
+        const val MAX_NAME_LENGTH = 50
+    }
+    
+    fun displayInfo() {
+        println("User ID: $id, Name: $name")
+    }
+}
+
+fun main() {
+    val user1 = User.createUser("Alice")
+    val user2 = User.createUser("Bob")
+    val user3 = User.createUser("Charlie")
+    
+    user1.displayInfo() // 出力: User ID: 1, Name: Alice
+    user2.displayInfo() // 出力: User ID: 2, Name: Bob
+    user3.displayInfo() // 出力: User ID: 3, Name: Charlie
+    
+    println("Total users created: ${User.getTotalUsers()}") // 出力: Total users created: 3
+    println("Max name length: ${User.MAX_NAME_LENGTH}") // 出力: Max name length: 50
+}
+</code></pre>
+
+      <h3>PHPとの違い（コンパニオンオブジェクト）</h3>
+      <ul>
+        <li><strong>静的メンバーの定義</strong>: Kotlin は <code>companion object</code> で静的メンバーを定義、PHP は <code>static</code> キーワードで静的メンバーを定義</li>
+        <li><strong>アクセス方法</strong>: Kotlin は <code>ClassName.methodName()</code> でアクセス、PHP も <code>ClassName::methodName()</code> でアクセス</li>
+        <li><strong>定数の定義</strong>: Kotlin は <code>const</code> でコンパイル時定数を定義、PHP は <code>const</code> でクラス定数を定義</li>
+      </ul>
+
+      <h2>4. データオブジェクト（段階3）</h2>
+      <p>データオブジェクトは、データクラスと同様に、<code>equals</code>、<code>hashCode</code>、<code>toString</code> メソッドが自動生成されるオブジェクトです。</p>
+      <pre class="code"><code>data object EmptyList {
+    override fun toString(): String = "EmptyList"
+}
+
+data object Loading {
+    override fun toString(): String = "Loading..."
+}
+
+sealed class ApiResult<out T> {
+    data class Success<T>(val data: T) : ApiResult<T>()
+    data class Error(val message: String) : ApiResult<Nothing>()
+    data object Loading : ApiResult<Nothing>()
+    data object Empty : ApiResult<Nothing>()
+}
+
+fun handleResult(result: ApiResult<String>) = when (result) {
+    is ApiResult.Success -> "Success: ${result.data}"
+    is ApiResult.Error -> "Error: ${result.message}"
+    is ApiResult.Loading -> "Loading..."
+    is ApiResult.Empty -> "No data available"
+}
+
+fun main() {
+    val results = listOf(
+        ApiResult.Success("Data loaded"),
+        ApiResult.Error("Network error"),
+        ApiResult.Loading,
+        ApiResult.Empty
+    )
+    
+    results.forEach { result ->
+        println(handleResult(result))
+    }
+    // 出力:
+    // Success: Data loaded
+    // Error: Network error
+    // Loading...
+    // No data available
+}
+</code></pre>
+
+      <h3>PHPとの違い（データオブジェクト）</h3>
+      <ul>
+        <li><strong>データオブジェクトの存在</strong>: Kotlin は <code>data object</code> で自動メソッド生成、PHP はデータオブジェクトが存在しない</li>
+        <li><strong>自動生成メソッド</strong>: Kotlin は equals、hashCode、toString が自動生成、PHP は手動で実装</li>
+        <li><strong>シールクラスとの組み合わせ</strong>: Kotlin はデータオブジェクトとシールクラスの組み合わせ、PHP は同等の機能が存在しない</li>
+      </ul>
+
+      <h2>5. 匿名オブジェクト（段階3）</h2>
+      <p>匿名オブジェクトは、インターフェースや抽象クラスを実装する一時的なオブジェクトを作成するために使用されます。</p>
+      <pre class="code"><code>interface Clickable {
+    fun onClick()
+    fun onDoubleClick()
+}
+
+interface Draggable {
+    fun onDragStart()
+    fun onDragEnd()
+}
+
+fun createButton(
+    clickable: Clickable,
+    draggable: Draggable? = null
+) {
+    println("Button created with clickable behavior")
+    // 出力: Button created with clickable behavior
+    clickable.onClick()
+    
+    draggable?.let {
+        println("Button also supports drag and drop")
+        // 出力: Button also supports drag and drop
+        it.onDragStart()
+        it.onDragEnd()
+    }
+}
+
+fun main() {
+    // 匿名オブジェクトでClickableを実装
+    val clickable = object : Clickable {
+        override fun onClick() {
+            println("Button clicked!")
+            // 出力: Button clicked!
+        }
+        
+        override fun onDoubleClick() {
+            println("Button double-clicked!")
+            // 出力: Button double-clicked!
+        }
+    }
+    
+    // 匿名オブジェクトでDraggableも実装
+    val draggable = object : Draggable {
+        override fun onDragStart() {
+            println("Drag started")
+            // 出力: Drag started
+        }
+        
+        override fun onDragEnd() {
+            println("Drag ended")
+            // 出力: Drag ended
+        }
+    }
+    
+    createButton(clickable, draggable)
+}
+</code></pre>
+
+      <h3>PHPとの違い（匿名オブジェクト）</h3>
+      <ul>
+        <li><strong>匿名オブジェクトの構文</strong>: Kotlin は <code>object : Interface</code> で匿名オブジェクトを作成、PHP は <code>new class implements Interface</code> で匿名クラスを作成</li>
+        <li><strong>インターフェース実装</strong>: Kotlin は複数インターフェースの実装が可能、PHP も複数インターフェースの実装が可能</li>
+        <li><strong>型安全性</strong>: Kotlin は匿名オブジェクトで型安全性が保証される、PHP は実行時の型チェック</li>
+      </ul>
+
+      <h2>6. オブジェクト式（段階4）</h2>
+      <p>オブジェクト式は、より柔軟な匿名オブジェクトの作成方法で、プロパティやメソッドを直接定義できます。</p>
+      <pre class="code"><code>interface EventHandler {
+    fun handle(event: String)
+}
+
+class EventManager {
+    private val handlers = mutableListOf<EventHandler>()
+    
+    fun addHandler(handler: EventHandler) {
+        handlers.add(handler)
+    }
+    
+    fun fireEvent(event: String) {
+        handlers.forEach { it.handle(event) }
+    }
+}
+
+fun main() {
+    val eventManager = EventManager()
+    
+    // オブジェクト式でEventHandlerを実装
+    eventManager.addHandler(object : EventHandler {
+        override fun handle(event: String) {
+            println("Handler 1: Processing event '$event'")
+            // 出力例: Handler 1: Processing event 'User login'
+        }
+    })
+    
+    // 別のオブジェクト式でEventHandlerを実装
+    eventManager.addHandler(object : EventHandler {
+        private var eventCount = 0
+        
+        override fun handle(event: String) {
+            eventCount++
+            println("Handler 2: Event #$eventCount - '$event'")
+            // 出力例: Handler 2: Event #1 - 'User login'
+        }
+    })
+    
+    // イベントを発火
+    eventManager.fireEvent("User login")
+    eventManager.fireEvent("Data update")
+}
+</code></pre>
+
+      <h3>PHPとの違い（オブジェクト式）</h3>
+      <ul>
+        <li><strong>オブジェクト式の存在</strong>: Kotlin はオブジェクト式で柔軟な匿名オブジェクト作成、PHP は匿名クラスで同様の機能</li>
+        <li><strong>プロパティの定義</strong>: Kotlin はオブジェクト式内でプロパティを直接定義、PHP は匿名クラス内でプロパティを定義</li>
+        <li><strong>スコープの管理</strong>: Kotlin はオブジェクト式で明確なスコープ管理、PHP は匿名クラスでスコープ管理</li>
+      </ul>
+
+      <h2>7. 実践的な使用例（段階4）</h2>
+      <p>オブジェクトの様々な機能を組み合わせて、実用的なアプリケーションを構築してみましょう。</p>
+      <pre class="code"><code>// 設定管理のためのオブジェクト
+object AppConfig {
+    private val properties = mutableMapOf<String, String>()
+    
+    init {
+        // デフォルト設定を読み込み
+        properties["app.name"] = "MyApp"
+        properties["app.version"] = "1.0.0"
+        properties["database.url"] = "localhost:3306"
+        properties["database.name"] = "myapp"
+    }
+    
+    fun get(key: String): String? = properties[key]
+    
+    fun set(key: String, value: String) {
+        properties[key] = value
+        println("Config updated: $key = $value")
+        // 出力例: Config updated: database.url = 192.168.1.100:3306
+    }
+    
+    fun getAll(): Map<String, String> = properties.toMap()
+}
+
+// ログ管理のためのオブジェクト
+object Logger {
+    private val logs = mutableListOf<LogEntry>()
+    
+    data class LogEntry(
+        val level: String,
+        val message: String,
+        val timestamp: Long = System.currentTimeMillis()
+    )
+    
+    fun info(message: String) = log("INFO", message)
+    fun warning(message: String) = log("WARNING", message)
+    fun error(message: String) = log("ERROR", message)
+    
+    private fun log(level: String, message: String) {
+        val entry = LogEntry(level, message)
+        logs.add(entry)
+        println("[${entry.level}] ${entry.message}")
+        // 出力例: [INFO] Application started
+    }
+    
+    fun getLogs(level: String? = null): List<LogEntry> {
+        return if (level != null) {
+            logs.filter { it.level == level }
+        } else {
+            logs
+        }
+    }
+}
+
+// データベース接続管理
+class DatabaseConnection private constructor() {
+    companion object {
+        private var instance: DatabaseConnection? = null
+        
+        fun getInstance(): DatabaseConnection {
+            if (instance == null) {
+                instance = DatabaseConnection()
+                Logger.info("Database connection instance created")
+                // 出力: [INFO] Database connection instance created
+            }
+            return instance!!
+        }
+    }
+    
+    fun connect() {
+        val dbUrl = AppConfig.get("database.url") ?: "localhost:3306"
+        val dbName = AppConfig.get("database.name") ?: "myapp"
+        Logger.info("Connecting to database: $dbUrl/$dbName")
+        // 出力例: [INFO] Connecting to database: localhost:3306/myapp
+    }
+    
+    fun disconnect() {
+        Logger.info("Disconnecting from database")
+        // 出力: [INFO] Disconnecting from database
+    }
+}
+
+fun main() {
+    // 設定の確認
+    println("App: ${AppConfig.get("app.name")} v${AppConfig.get("app.version")}")
+    // 出力: App: MyApp v1.0.0
+    
+    // ログの記録
+    Logger.info("Application started")
+    Logger.warning("Configuration file not found, using defaults")
+    
+    // データベース接続
+    val db = DatabaseConnection.getInstance()
+    db.connect()
+    
+    // 設定の更新
+    AppConfig.set("database.url", "192.168.1.100:3306")
+    
+    // ログの確認
+    println("\nRecent logs:")
+    // 出力: Recent logs:
+    Logger.getLogs().takeLast(3).forEach { entry ->
+        println("${entry.timestamp}: [${entry.level}] ${entry.message}")
+        // 出力例:
+        // 1703123456789: [INFO] Application started
+        // 1703123456790: [WARNING] Configuration file not found, using defaults
+        // 1703123456791: [INFO] Database connection instance created
+    }
+    
+    db.disconnect()
+}
+</code></pre>
+
+      <h3>PHPとの違い（実践的使用例）</h3>
+      <ul>
+        <li><strong>シングルトンパターン</strong>: Kotlin はオブジェクト宣言で自然なシングルトン、PHP は手動でシングルトンパターンを実装</li>
+        <li><strong>設定管理</strong>: Kotlin はオブジェクト宣言で効率的な設定管理、PHP は配列やクラスで設定管理</li>
+        <li><strong>ログ管理</strong>: Kotlin はオブジェクト宣言で一元化されたログ管理、PHP は関数やクラスでログ管理</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たすシステムを作成してください：</p>
+      <ul>
+        <li>ユーザー認証システム</li>
+        <li>シングルトンのユーザー管理オブジェクト</li>
+        <li>コンパニオンオブジェクトを持つユーザークラス</li>
+        <li>匿名オブジェクトを使用したイベントハンドラー</li>
+      </ul>
+      <pre class="code"><code>// ここにコードを書いてください
+
+fun main() {
+    // ユーザーの作成
+    val user1 = User.createUser("alice", "alice@example.com")
+    val user2 = User.createUser("bob", "bob@example.com")
+    
+    // ユーザー管理システムに追加
+    UserManager.addUser(user1)
+    UserManager.addUser(user2)
+    
+    // ユーザー認証
+    UserManager.authenticate("alice", "password123")
+    UserManager.authenticate("bob", "wrongpassword")
+    
+    // 統計情報の表示
+    UserManager.displayStats()
+}
+</code></pre>
+      <details class="solution">
+        <summary>解答例を表示</summary>
+        <pre class="code"><code>data class User(
+    val id: Int,
+    val username: String,
+    val email: String,
+    var isAuthenticated: Boolean = false
+) {
+    companion object {
+        private var nextId = 1
+        
+        fun createUser(username: String, email: String): User {
+            return User(nextId++, username, email)
+        }
+        
+        fun validateEmail(email: String): Boolean {
+            return email.contains("@") && email.contains(".")
+        }
+    }
+}
+
+object UserManager {
+    private val users = mutableMapOf<String, User>()
+    private var totalLogins = 0
+    private var successfulLogins = 0
+    
+    fun addUser(user: User) {
+        users[user.username] = user
+        println("User '${user.username}' added to system")
+        // 出力例: User 'alice' added to system
+    }
+    
+    fun authenticate(username: String, password: String): Boolean {
+        totalLogins++
+        val user = users[username]
+        
+        if (user != null && password == "password123") {
+            user.isAuthenticated = true
+            successfulLogins++
+            println("User '${user.username}' authenticated successfully")
+            // 出力例: User 'alice' authenticated successfully
+            return true
+        } else {
+            println("Authentication failed for user '$username'")
+            // 出力例: Authentication failed for user 'bob'
+            return false
+        }
+    }
+    
+    fun displayStats() {
+        println("\n=== User Management Statistics ===")
+        // 出力: === User Management Statistics ===
+        println("Total users: ${users.size}")
+        // 出力: Total users: 2
+        println("Total login attempts: $totalLogins")
+        // 出力: Total login attempts: 2
+        println("Successful logins: $successfulLogins")
+        // 出力: Successful logins: 1
+        println("Success rate: ${if (totalLogins > 0) (successfulLogins * 100.0 / totalLogins) else 0.0}%")
+        // 出力: Success rate: 50.0%
+    }
+}
+
+// イベントハンドラーインターフェース
+interface UserEventHandler {
+    fun onUserAdded(user: User)
+    fun onUserAuthenticated(user: User)
+    fun onUserLoginFailed(username: String)
+}
+
+fun main() {
+    // ユーザーの作成
+    val user1 = User.createUser("alice", "alice@example.com")
+    val user2 = User.createUser("bob", "bob@example.com")
+    
+    // ユーザー管理システムに追加
+    UserManager.addUser(user1)
+    UserManager.addUser(user2)
+    
+    // 匿名オブジェクトでイベントハンドラーを作成
+    val eventHandler = object : UserEventHandler {
+        override fun onUserAdded(user: User) {
+            println("Event: User '${user.username}' was added to the system")
+            // 出力例: Event: User 'alice' was added to the system
+        }
+        
+        override fun onUserAuthenticated(user: User) {
+            println("Event: User '${user.username}' successfully authenticated")
+            // 出力例: Event: User 'alice' successfully authenticated
+        }
+        
+        override fun onUserLoginFailed(username: String) {
+            println("Event: Login failed for user '$username'")
+            // 出力例: Event: Login failed for user 'bob'
+        }
+    }
+    
+    // ユーザー認証
+    UserManager.authenticate("alice", "password123")
+    UserManager.authenticate("bob", "wrongpassword")
+    
+    // 統計情報の表示
+    UserManager.displayStats()
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-intermediate-objects.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Intermediate: Objects</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>オブジェクトは、Kotlinのシングルトンパターンやユーティリティクラス、匿名オブジェクトの作成など、様々な用途で使用される重要な機能です。段階的に学習することで、効率的で保守性の高いコードを書くことができます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: オブジェクトの目的と基本的な使用方法</li>
+        <li><strong>オブジェクト宣言</strong>: シングルトンオブジェクトの作成と管理</li>
+        <li><strong>コンパニオンオブジェクト</strong>: クラスに関連する静的メンバーの定義</li>
+        <li><strong>データオブジェクト</strong>: 自動生成メソッドを持つオブジェクト</li>
+        <li><strong>匿名オブジェクト</strong>: 一時的なオブジェクトの作成</li>
+        <li><strong>オブジェクト式</strong>: 柔軟な匿名オブジェクトの作成</li>
+        <li><strong>実践的使用例</strong>: 実際のアプリケーションでの活用方法</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>オブジェクト宣言の存在</strong>: Kotlinはオブジェクト宣言でシングルトンを直接サポート、PHPはオブジェクト宣言が存在しない</li>
+        <li><strong>シングルトンパターン</strong>: Kotlinは言語レベルでシングルトンをサポート、PHPは手動でシングルトンパターンを実装</li>
+        <li><strong>コンパニオンオブジェクト</strong>: Kotlinはコンパニオンオブジェクトで静的メンバーを定義、PHPはstaticキーワードで静的メンバーを定義</li>
+        <li><strong>データオブジェクト</strong>: Kotlinはデータオブジェクトで自動メソッド生成、PHPはデータオブジェクトが存在しない</li>
+        <li><strong>匿名オブジェクト</strong>: Kotlinはobject : Interfaceで匿名オブジェクトを作成、PHPはnew class implements Interfaceで匿名クラスを作成</li>
+        <li><strong>型安全性</strong>: Kotlinはオブジェクトで型安全性が保証される、PHPは実行時の型チェック</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>オブジェクトの概念を理解したら、次はオープンクラス、抽象クラス、データクラス、シールクラスなど、Kotlinの特殊なクラス機能を学びましょう。これにより、より柔軟で強力なクラス設計が可能になります。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./classes-and-interfaces.html">← 前へ: Classes and interfaces</a>
+        <a class="next" href="./open-and-special-classes.html">次へ: Open and special classes →</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><small>原典は Kotlin 公式ドキュメントをご確認ください。</small></div>
+    </footer>
+  </body>
+  </html>

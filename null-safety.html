@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Null safety (Beginner) | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container content">
+      <h1>Null safety</h1>
+      <p class="lede">Kotlinのnull安全性の基本概念と使用方法を学びます。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>Kotlinのnull安全性は、nullポインタ例外を防ぐための重要な機能です。型システムレベルでnullの可能性を管理し、安全なコードを書くことができます。</p>
+
+      <pre class="code"><code>// 基本的なnull安全性の例
+fun main() {
+    // 非null型（デフォルト）
+    var name: String = "Alice"
+    // name = null  // コンパイルエラー
+    
+    // null許容型
+    var nullableName: String? = "Bob"
+    nullableName = null  // OK
+    
+    // nullチェック
+    if (nullableName != null) {
+        println("Name length: ${nullableName.length}")
+        // 出力: Name length: 3
+    }
+    
+    // 安全呼び出し演算子
+    println("Name length: ${nullableName?.length}")
+    // 出力: Name length: null
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>null安全性の概念</strong>: Kotlin は型システムレベルでnull安全性、PHP は実行時にnullチェック</li>
+        <li><strong>非null型</strong>: Kotlin はデフォルトで非null型、PHP は全ての変数がnull可能</li>
+        <li><strong>null許容型</strong>: Kotlin は <code>String?</code> で明示的にnull許容、PHP は型指定なしでnull可能</li>
+      </ul>
+
+      <h2>2. 安全呼び出し演算子（段階2）</h2>
+      <p>安全呼び出し演算子（<code>?.</code>）を使用することで、nullチェックを簡潔に書くことができます。</p>
+      <pre class="code"><code>fun main() {
+    val names = listOf("Alice", "Bob", null, "Charlie")
+    
+    // 安全呼び出し演算子の使用
+    names.forEach { name ->
+        val length = name?.length
+        println("Name: $name, Length: $length")
+    }
+    // 出力:
+    // Name: Alice, Length: 5
+    // Name: Bob, Length: 3
+    // Name: null, Length: null
+    // Name: Charlie, Length: 7
+    
+    // 安全呼び出し演算子の連鎖
+    val user = createUser()
+    val streetName = user?.address?.street?.name
+    println("Street name: $streetName")
+    // 出力例: Street name: Main Street
+    
+    // 安全呼び出し演算子と関数呼び出し
+    val result = names.firstOrNull()?.uppercase()
+    println("First name uppercase: $result")
+    // 出力: First name uppercase: ALICE
+}
+
+data class User(
+    val name: String,
+    val address: Address?
+)
+
+data class Address(
+    val street: Street?
+)
+
+data class Street(
+    val name: String
+)
+
+fun createUser(): User? {
+    return if (Math.random() > 0.5) {
+        User("Alice", Address(Street("Main Street")))
+    } else {
+        null
+    }
+}
+</code></pre>
+
+      <h3>PHPとの違い（安全呼び出し演算子）</h3>
+      <ul>
+        <li><strong>安全呼び出し演算子</strong>: Kotlin は <code>?.</code> で安全呼び出し、PHP は <code>?-></code> で安全呼び出し（PHP 8.0+）</li>
+        <li><strong>nullチェック</strong>: Kotlin はコンパイル時にnullチェック、PHP は実行時にnullチェック</li>
+        <li><strong>連鎖呼び出し</strong>: Kotlin は <code>user?.address?.street?.name</code> で連鎖呼び出し、PHP は <code>$user?->address?->street?->name</code> で連鎖呼び出し</li>
+      </ul>
+
+      <h2>3. Elvis演算子（段階2）</h2>
+      <p>Elvis演算子（<code>?:</code>）を使用することで、nullの場合のデフォルト値を指定できます。</p>
+      <pre class="code"><code>fun main() {
+    val names = listOf("Alice", null, "Bob", null, "Charlie")
+    
+    // Elvis演算子の基本的な使用
+    names.forEach { name ->
+        val displayName = name ?: "Unknown"
+        println("Display name: $displayName")
+    }
+    // 出力:
+    // Display name: Alice
+    // Display name: Unknown
+    // Display name: Bob
+    // Display name: Unknown
+    // Display name: Charlie
+    
+    // 安全呼び出し演算子とElvis演算子の組み合わせ
+    val user = createUser()
+    val userName = user?.name ?: "Guest"
+    val streetName = user?.address?.street?.name ?: "No street"
+    
+    println("User: $userName")
+    // 出力例: User: Alice
+    println("Street: $streetName")
+    // 出力例: Street: Main Street
+    
+    // 複雑な条件での使用
+    val result = processUser(user) ?: "Processing failed"
+    println("Result: $result")
+    // 出力例: Result: Processed: Alice
+}
+
+fun processUser(user: User?): String? {
+    return user?.let { u ->
+        if (u.name.isNotEmpty()) {
+            "Processed: ${u.name}"
+        } else {
+            null
+        }
+    }
+}
+</code></pre>
+
+      <h3>PHPとの違い（Elvis演算子）</h3>
+      <ul>
+        <li><strong>Elvis演算子</strong>: Kotlin は <code>?:</code> でElvis演算子、PHP は <code>??</code> でnull合体演算子（PHP 7.0+）</li>
+        <li><strong>デフォルト値</strong>: Kotlin は <code>name ?: "Unknown"</code> でデフォルト値、PHP は <code>$name ?? "Unknown"</code> でデフォルト値</li>
+        <li><strong>組み合わせ</strong>: Kotlin は <code>user?.name ?: "Guest"</code> で組み合わせ、PHP は <code>$user?->name ?? "Guest"</code> で組み合わせ</li>
+      </ul>
+
+      <h2>4. 非null表明演算子（段階3）</h2>
+      <p>非null表明演算子（<code>!!</code>）を使用することで、nullでないことを強制的に表明できます。ただし、注意して使用する必要があります。</p>
+      <pre class="code"><code>fun main() {
+    val names = listOf("Alice", "Bob", "Charlie")
+    
+    // 非null表明演算子の使用
+    val firstName = names.firstOrNull()!!
+    println("First name: $firstName")
+    
+    // 危険な使用例（実行時エラー）
+    try {
+        val emptyList = emptyList<String>()
+        val first = emptyList.firstOrNull()!!
+        println("This will not be reached")
+    } catch (e: NullPointerException) {
+        println("Caught NullPointerException: ${e.message}")
+        // 出力: Caught NullPointerException: null
+    }
+    
+    // 安全な使用例
+    val user = createUser()
+    if (user != null) {
+        val userName = user.name  // 非null表明演算子不要
+        println("User name: $userName")
+        // 出力例: User name: Alice
+    }
+    
+    // スマートキャストの使用
+    val nullableUser = createUser()
+    if (nullableUser != null) {
+        // このブロック内ではnullableUserは非nullとして扱われる
+        println("User name: ${nullableUser.name}")
+        // 出力例: User name: Alice
+        println("Address: ${nullableUser.address}")
+        // 出力例: Address: Address(street=Street(name=Main Street))
+    }
+}
+
+// スマートキャストの例
+fun processString(input: String?) {
+    if (input != null) {
+        // このブロック内ではinputは非null
+        println("Input length: ${input.length}")
+        // 出力例: Input length: 5
+        println("Input uppercase: ${input.uppercase()}")
+        // 出力例: Input uppercase: HELLO
+    }
+}
+</code></pre>
+
+      <h3>PHPとの違い（非null表明演算子）</h3>
+      <ul>
+        <li><strong>非null表明演算子</strong>: Kotlin は <code>!!</code> で非null表明、PHP は非null表明演算子なし</li>
+        <li><strong>スマートキャスト</strong>: Kotlin は条件分岐内で自動的に非null型として扱う、PHP は手動でnullチェック</li>
+        <li><strong>実行時エラー</strong>: Kotlin は <code>!!</code> でnullの場合NullPointerException、PHP はnullの場合エラー</li>
+      </ul>
+
+      <h2>5. 安全なキャスト（段階3）</h2>
+      <p>Kotlinには、安全なキャストを行うための演算子があります。これらを使用することで、型変換を安全に行うことができます。</p>
+      <pre class="code"><code>fun main() {
+    val mixedList: List<Any> = listOf("Hello", 42, 3.14, true, null)
+    
+    // 安全キャスト演算子の使用
+    mixedList.forEach { item ->
+        when (item) {
+            is String -> println("String: ${item.length}")
+            // 出力: String: 5
+            is Int -> println("Int: ${item * 2}")
+            // 出力: Int: 84
+            is Double -> println("Double: ${item + 1.0}")
+            // 出力: Double: 4.14
+            is Boolean -> println("Boolean: ${!item}")
+            // 出力: Boolean: false
+            null -> println("Null value")
+            // 出力: Null value
+            else -> println("Unknown type: ${item::class.simpleName}")
+        }
+    }
+    
+    // as?演算子の使用
+    val user = createUser()
+    val address = user?.address as? Address
+    if (address != null) {
+        println("Address found: ${address.street?.name}")
+        // 出力例: Address found: Main Street
+    } else {
+        println("No address found")
+        // 出力: No address found
+    }
+    
+    // 安全な型変換の例
+    val result = safeCast("Hello", String::class.java)
+    println("Cast result: $result")
+    // 出力: Cast result: Hello
+}
+
+// 安全な型変換の関数
+fun <T> safeCast(value: Any?, targetClass: Class<T>): T? {
+    return if (targetClass.isInstance(value)) {
+        targetClass.cast(value)
+    } else {
+        null
+    }
+}
+
+// 型チェックとキャストの組み合わせ
+fun processValue(value: Any?) {
+    when (value) {
+        is String -> {
+            // このブロック内ではvalueはString型
+            println("String: ${value.uppercase()}")
+            // 出力例: String: HELLO
+        }
+        is Int -> {
+            // このブロック内ではvalueはInt型
+            println("Int: ${value * 2}")
+            // 出力例: Int: 84
+        }
+        is List<*> -> {
+            // このブロック内ではvalueはList型
+            println("List with ${value.size} elements")
+            // 出力例: List with 3 elements
+        }
+        null -> {
+            println("Value is null")
+            // 出力: Value is null
+        }
+        else -> {
+            println("Unknown type: ${value::class.simpleName}")
+            // 出力例: Unknown type: Boolean
+        }
+    }
+}
+</code></pre>
+
+      <h3>PHPとの違い（安全なキャスト）</h3>
+      <ul>
+        <li><strong>安全キャスト演算子</strong>: Kotlin は <code>as?</code> で安全キャスト、PHP は <code>instanceof</code> で型チェック</li>
+        <li><strong>型チェック</strong>: Kotlin は <code>is</code> で型チェック、PHP は <code>instanceof</code> で型チェック</li>
+        <li><strong>スマートキャスト</strong>: Kotlin は条件分岐内で自動的に型変換、PHP は手動で型変換</li>
+        <li><strong>ジェネリクス</strong>: Kotlin は型安全なジェネリクス、PHP は動的型のジェネリクス</li>
+      </ul>
+
+      <h2>6. 実践的なnull安全性の使用例（段階4）</h2>
+      <p>実際のアプリケーションでnull安全性を活用する例を見てみましょう。</p>
+      <pre class="code"><code>// 実践的なnull安全性の使用例
+data class User(
+    val id: Int,
+    val name: String,
+    val email: String?,
+    val profile: Profile?
+)
+
+data class Profile(
+    val bio: String?,
+    val avatar: String?,
+    val preferences: Preferences?
+)
+
+data class Preferences(
+    val theme: String,
+    val language: String,
+    val notifications: Boolean
+)
+
+class UserManager {
+    private val users = mutableMapOf<Int, User>()
+    
+    fun addUser(name: String, email: String? = null): Int {
+        val id = users.size + 1
+        val user = User(id, name, email, null)
+        users[id] = user
+        return id
+    }
+    
+    fun updateProfile(userId: Int, bio: String?, avatar: String?): Boolean {
+        val user = users[userId] ?: return false
+        
+        val profile = Profile(
+            bio = bio,
+            avatar = avatar,
+            preferences = user.profile?.preferences
+        )
+        
+        users[userId] = user.copy(profile = profile)
+        return true
+    }
+    
+    fun setPreferences(userId: Int, theme: String, language: String, notifications: Boolean): Boolean {
+        val user = users[userId] ?: return false
+        
+        val preferences = Preferences(theme, language, notifications)
+        val profile = user.profile?.copy(preferences = preferences) ?: Profile(null, null, preferences)
+        
+        users[userId] = user.copy(profile = profile)
+        return true
+    }
+    
+    fun getUserInfo(userId: Int): String {
+        val user = users[userId] ?: return "User not found"
+        
+        return buildString {
+            appendLine("User ID: ${user.id}")
+            appendLine("Name: ${user.name}")
+            appendLine("Email: ${user.email ?: "Not provided"}")
+            
+            user.profile?.let { profile ->
+                appendLine("Bio: ${profile.bio ?: "No bio"}")
+                appendLine("Avatar: ${profile.avatar ?: "Default avatar"}")
+                
+                profile.preferences?.let { prefs ->
+                    appendLine("Theme: ${prefs.theme}")
+                    appendLine("Language: ${prefs.language}")
+                    appendLine("Notifications: ${if (prefs.notifications) "Enabled" else "Disabled"}")
+                } ?: appendLine("No preferences set")
+            } ?: appendLine("No profile")
+        }
+    }
+    
+    fun searchUsers(query: String?): List<User> {
+        if (query.isNullOrBlank()) {
+            return users.values.toList()
+        }
+        
+        return users.values.filter { user ->
+            user.name.contains(query, ignoreCase = true) ||
+            user.email?.contains(query, ignoreCase = true) == true ||
+            user.profile?.bio?.contains(query, ignoreCase = true) == true
+        }
+    }
+    
+    fun getUsersWithEmail(): List<User> {
+        return users.values.filter { it.email != null }
+    }
+    
+    fun getUsersWithoutProfile(): List<User> {
+        return users.values.filter { it.profile == null }
+    }
+}
+
+fun main() {
+    val userManager = UserManager()
+    
+    // ユーザーの追加
+    val userId1 = userManager.addUser("Alice Johnson", "alice@example.com")
+    val userId2 = userManager.addUser("Bob Smith") // メールなし
+    val userId3 = userManager.addUser("Charlie Brown", "charlie@example.com")
+    
+    // プロフィールの更新
+    userManager.updateProfile(userId1, "Software developer", "alice.jpg")
+    userManager.updateProfile(userId2, "Designer", null)
+    
+    // 設定の更新
+    userManager.setPreferences(userId1, "Dark", "English", true)
+    userManager.setPreferences(userId2, "Light", "Japanese", false)
+    
+    // ユーザー情報の表示
+    println("=== User 1 ===")
+    println(userManager.getUserInfo(userId1))
+    // 出力例:
+    // === User 1 ===
+    // User ID: 1
+    // Name: Alice Johnson
+    // Email: alice@example.com
+    // Bio: Software developer
+    // Avatar: alice.jpg
+    // Theme: Dark
+    // Language: English
+    // Notifications: Enabled
+    
+    println("\n=== User 2 ===")
+    println(userManager.getUserInfo(userId2))
+    // 出力例:
+    // === User 2 ===
+    // User ID: 2
+    // Name: Bob Smith
+    // Email: Not provided
+    // Bio: Designer
+    // Avatar: Default avatar
+    // Theme: Light
+    // Language: Japanese
+    // Notifications: Disabled
+    
+    println("\n=== User 3 ===")
+    println(userManager.getUserInfo(userId3))
+    // 出力例:
+    // === User 3 ===
+    // User ID: 3
+    // Name: Charlie Brown
+    // Email: charlie@example.com
+    // No profile
+    
+    // 検索の実行
+    println("\n=== Search Results ===")
+    val searchResults = userManager.searchUsers("developer")
+    searchResults.forEach { user ->
+        println("Found: ${user.name}")
+    }
+    // 出力:
+    // === Search Results ===
+    // Found: Alice Johnson
+    
+    // 統計情報
+    println("\n=== Statistics ===")
+    println("Users with email: ${userManager.getUsersWithEmail().size}")
+    // 出力: Users with email: 2
+    println("Users without profile: ${userManager.getUsersWithoutProfile().size}")
+    // 出力: Users without profile: 1
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-null-safety.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Null safety</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>null安全性は、Kotlinで安全なコードを書くための重要な機能です。段階的に学習することで、基本的なnullチェックから高度なnull安全性の活用まで、幅広い用途で活用できます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: null安全性の概念、非null型とnull許容型の違い</li>
+        <li><strong>安全呼び出し演算子</strong>: <code>?.</code> を使用した安全なプロパティアクセスとメソッド呼び出し</li>
+        <li><strong>Elvis演算子</strong>: <code>?:</code> を使用したデフォルト値の指定</li>
+        <li><strong>非null表明演算子</strong>: <code>!!</code> を使用した強制的な非null表明（注意が必要）</li>
+        <li><strong>安全なキャスト</strong>: <code>as?</code> と <code>is</code> を使用した安全な型変換</li>
+        <li><strong>実践的な使用例</strong>: ユーザー管理システム、商品カタログシステムでのnull安全性の活用</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>null安全性の概念</strong>: Kotlinは型システムレベルでnull安全性、PHPは実行時にnullチェック</li>
+        <li><strong>非null型</strong>: Kotlinはデフォルトで非null型、PHPは全ての変数がnull可能</li>
+        <li><strong>null許容型</strong>: KotlinはString?で明示的にnull許容、PHPは型指定なしでnull可能</li>
+        <li><strong>安全呼び出し演算子</strong>: Kotlinは?.で安全呼び出し、PHPは?->で安全呼び出し（PHP 8.0+）</li>
+        <li><strong>Elvis演算子</strong>: Kotlinは?:でElvis演算子、PHPは??でnull合体演算子（PHP 7.0+）</li>
+        <li><strong>非null表明演算子</strong>: Kotlinは!!で非null表明、PHPは非null表明演算子なし</li>
+        <li><strong>スマートキャスト</strong>: Kotlinは条件分岐内で自動的に非null型として扱う、PHPは手動でnullチェック</li>
+        <li><strong>安全キャスト演算子</strong>: Kotlinはas?で安全キャスト、PHPはinstanceofで型チェック</li>
+        <li><strong>型チェック</strong>: Kotlinはisで型チェック、PHPはinstanceofで型チェック</li>
+        <li><strong>データクラス</strong>: Kotlinはdata classで構造化データ、PHPは配列やクラスで構造化データ</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>null安全性の基本を理解したら、次は拡張関数、コルーチン、DSLなど、Kotlinの高度な機能を学びましょう。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./classes.html">← 前へ: Classes</a>
+        <a class="next" href="./hello-world.html">次へ: Hello world →</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><small>原典は Kotlin 公式ドキュメントをご確認ください。</small></div>
+    </footer>
+  </body>
+  </html>

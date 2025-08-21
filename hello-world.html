@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hello World | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container content">
+      <h1>Hello world</h1>
+      <p class="lede">Kotlinの基本的な構文とHello Worldプログラムの作成方法を学びます。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>Kotlinは、JVM上で動作する現代的なプログラミング言語です。Javaとの相互運用性を持ちながら、より安全で簡潔なコードを書くことができます。</p>
+
+      <pre class="code"><code>// 基本的なHello Worldプログラム
+fun main() {
+    println("Hello, World!")
+    // 出力: Hello, World!
+    
+    // 変数の宣言
+    val message = "Welcome to Kotlin!"
+    println(message)
+    // 出力: Welcome to Kotlin!
+    
+    // 文字列の補間
+    val name = "Alice"
+    println("Hello, $name!")
+    // 出力: Hello, Alice!
+    
+    // 式の評価
+    val result = 2 + 3
+    println("2 + 3 = $result")
+    // 出力: 2 + 3 = 5
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>言語の概念</strong>: Kotlin は JVM 上で動作する静的型付け言語、PHP は Web サーバー上で動作する動的型付け言語</li>
+        <li><strong>メイン関数</strong>: Kotlin は <code>fun main()</code> でメイン関数、PHP は <code>?&gt;</code> でスクリプト実行</li>
+        <li><strong>型安全性</strong>: Kotlin はコンパイル時に型チェック、PHP は実行時に型チェック</li>
+      </ul>
+
+      <h2>2. 基本的な構文（段階2）</h2>
+      <p>Kotlinの基本的な構文は、Javaと似ていますが、より簡潔で安全です。変数宣言、関数定義、制御構文などが利用可能です。</p>
+      <pre class="code"><code>fun main() {
+    // 変数の宣言
+    val immutableVar = "This cannot be changed"  // val = 不変
+    var mutableVar = "This can be changed"       // var = 可変
+    
+    println("Immutable: $immutableVar")
+    // 出力: Immutable: This cannot be changed
+    println("Mutable: $mutableVar")
+    // 出力: Mutable: This can be changed
+    
+    // 型の明示
+    val number: Int = 42
+    val text: String = "Hello"
+    val decimal: Double = 3.14
+    val isTrue: Boolean = true
+    
+    println("Number: $number")
+    // 出力: Number: 42
+    println("Text: $text")
+    // 出力: Text: Hello
+    println("Decimal: $decimal")
+    // 出力: Decimal: 3.14
+    println("Boolean: $isTrue")
+    // 出力: Boolean: true
+    
+    // 文字列の操作
+    val firstName = "John"
+    val lastName = "Doe"
+    val fullName = "$firstName $lastName"
+    val greeting = "Hello, $fullName!"
+    
+    println(greeting)
+    // 出力: Hello, John Doe!
+    println("Name length: ${fullName.length}")
+    // 出力: Name length: 8
+    
+    // 基本的な計算
+    val a = 10
+    val b = 5
+    
+    println("Addition: $a + $b = ${a + b}")
+    // 出力: Addition: 10 + 5 = 15
+    println("Subtraction: $a - $b = ${a - b}")
+    // 出力: Subtraction: 10 - 5 = 5
+    println("Multiplication: $a * $b = ${a * b}")
+    // 出力: Multiplication: 10 * 5 = 50
+    println("Division: $a / $b = ${a / b}")
+    // 出力: Division: 10 / 5 = 2
+    println("Modulo: $a % $b = ${a % b}")
+    // 出力: Modulo: 10 % 5 = 0
+    
+    // 比較演算子
+    println("$a > $b: ${a > b}")
+    // 出力: 10 > 5: true
+    println("$a == $b: ${a == b}")
+    // 出力: 10 == 5: false
+    println("$a != $b: ${a != b}")
+    // 出力: 10 != 5: true
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本的な構文）</h3>
+      <ul>
+        <li><strong>変数宣言</strong>: Kotlin は <code>val</code> と <code>var</code> で変数宣言、PHP は <code>$</code> で変数宣言</li>
+        <li><strong>型の明示</strong>: Kotlin は <code>val number: Int = 42</code> で型明示、PHP は <code>$number = 42</code> で型推論</li>
+        <li><strong>文字列補間</strong>: Kotlin は <code>"Hello, $name!"</code> で文字列補間、PHP は <code>"Hello, $name!"</code> で文字列補間</li>
+        <li><strong>不変変数</strong>: Kotlin は <code>val</code> で不変変数、PHP は不変変数の概念なし</li>
+      </ul>
+
+      <h2>3. 関数の定義（段階2）</h2>
+      <p>Kotlinの関数は、再利用可能なコードブロックを定義するために使用されます。様々な形式の関数定義が可能です。</p>
+      <pre class="code"><code>fun main() {
+    // 基本的な関数呼び出し
+    greet("Alice")
+    // 出力: Hello, Alice!
+    
+    // 戻り値のある関数
+    val result = add(5, 3)
+    println("5 + 3 = $result")
+    // 出力: 5 + 3 = 8
+    
+    // 式としての関数
+    val max = getMax(10, 20)
+    println("Maximum: $max")
+    // 出力: Maximum: 20
+    
+    // デフォルト値を持つ関数
+    greetWithTitle("Bob")
+    // 出力: Hello, Mr./Ms. Bob!
+    greetWithTitle("Charlie", "Dr.")
+    // 出力: Hello, Dr. Charlie!
+    
+    // 名前付き引数
+    createUser(
+        name = "Diana",
+        age = 25,
+        email = "diana@example.com"
+    )
+    // 出力: Creating user: Diana (Age: 25, Email: diana@example.com, Active: true)
+}
+
+// 基本的な関数定義
+fun greet(name: String) {
+    println("Hello, $name!")
+}
+
+// 戻り値のある関数
+fun add(a: Int, b: Int): Int {
+    return a + b
+}
+
+// 式としての関数（単一式）
+fun getMax(a: Int, b: Int): Int = if (a > b) a else b
+
+// デフォルト値を持つ関数
+fun greetWithTitle(name: String, title: String = "Mr./Ms.") {
+    println("Hello, $title $name!")
+}
+
+// 名前付き引数を使用する関数
+fun createUser(name: String, age: Int, email: String, isActive: Boolean = true) {
+    println("Creating user: $name (Age: $age, Email: $email, Active: $isActive)")
+}
+</code></pre>
+
+      <h3>PHPとの違い（関数の定義）</h3>
+      <ul>
+        <li><strong>関数の定義</strong>: Kotlin は <code>fun</code> キーワードで関数定義、PHP は <code>function</code> キーワードで関数定義</li>
+        <li><strong>パラメータの型</strong>: Kotlin は <code>name: String</code> で型指定、PHP は <code>$name</code> で型指定なし</li>
+        <li><strong>戻り値の型</strong>: Kotlin は <code>: Int</code> で戻り値の型指定、PHP は戻り値の型指定なし</li>
+        <li><strong>デフォルト値</strong>: Kotlin は <code>title: String = "Mr./Ms."</code> でデフォルト値、PHP は <code>$title = "Mr./Ms."</code> でデフォルト値</li>
+        <li><strong>名前付き引数</strong>: Kotlin は <code>name = "Diana"</code> で名前付き引数、PHP は <code>name: "Diana"</code> で名前付き引数（PHP 8.0+）</li>
+      </ul>
+
+      <h2>4. 制御構文（段階3）</h2>
+      <p>Kotlinの制御構文は、プログラムの実行フローを制御するために使用されます。if、when、for、whileなどが利用可能です。</p>
+      <pre class="code"><code>fun main() {
+    // if文
+    val number = 42
+    val result = if (number > 0) {
+        "Positive"
+    } else if (number < 0) {
+        "Negative"
+    } else {
+        "Zero"
+    }
+    println("Number $number is $result")
+    // 出力: Number 42 is Positive
+    
+    // when文
+    val day = "Monday"
+    val message = when (day) {
+        "Monday" -> "Start of the week"
+        "Tuesday" -> "Second day"
+        "Wednesday" -> "Middle of the week"
+        "Thursday" -> "Almost weekend"
+        "Friday" -> "TGIF!"
+        "Saturday", "Sunday" -> "Weekend!"
+        else -> "Unknown day"
+    }
+    println("$day: $message")
+    // 出力: Monday: Start of the week
+    
+    // forループ
+    println("=== For Loop ===")
+    for (i in 1..5) {
+        println("Count: $i")
+    }
+    // 出力:
+    // === For Loop ===
+    // Count: 1
+    // Count: 2
+    // Count: 3
+    // Count: 4
+    // Count: 5
+    
+    // リストでのループ
+    val fruits = listOf("apple", "banana", "cherry")
+    for (fruit in fruits) {
+        println("Fruit: $fruit")
+    }
+    // 出力:
+    // Fruit: apple
+    // Fruit: banana
+    // Fruit: cherry
+    
+    // インデックス付きループ
+    for ((index, fruit) in fruits.withIndex()) {
+        println("$index: $fruit")
+    }
+    // 出力:
+    // 0: apple
+    // 1: banana
+    // 2: cherry
+    
+    // whileループ
+    println("=== While Loop ===")
+    var count = 0
+    while (count < 3) {
+        println("While count: $count")
+        count++
+    }
+    // 出力:
+    // === While Loop ===
+    // While count: 0
+    // While count: 1
+    // While count: 2
+    
+    // do-whileループ
+    println("=== Do-While Loop ===")
+    var number2 = 0
+    do {
+        println("Do-while number: $number2")
+        number2++
+    } while (number2 < 3)
+    // 出力:
+    // === Do-While Loop ===
+    // Do-while number: 0
+    // Do-while number: 1
+    // Do-while number: 2
+}
+</code></pre>
+
+      <h3>PHPとの違い（制御構文）</h3>
+      <ul>
+        <li><strong>if文</strong>: Kotlin は <code>if</code> が式として値を返す、PHP は <code>if</code> が文として値を返さない</li>
+        <li><strong>when文</strong>: Kotlin は <code>when</code> 式で強力な分岐処理、PHP は <code>switch</code> 文で分岐処理</li>
+        <li><strong>forループ</strong>: Kotlin は <code>for (i in 1..5)</code> で範囲ループ、PHP は <code>for ($i = 1; $i <= 5; $i++)</code> で範囲ループ</li>
+        <li><strong>インデックス付きループ</strong>: Kotlin は <code>withIndex()</code> でインデックス付き、PHP は <code>foreach ($array as $index => $value)</code> でインデックス付き</li>
+        <li><strong>式としての使用</strong>: Kotlin は制御構文が式として値を返す、PHP は制御構文が文として値を返さない</li>
+      </ul>
+
+      <h2>5. コレクション（段階3）</h2>
+      <p>Kotlinのコレクションは、複数の要素を格納・管理するためのデータ構造です。List、Set、Mapなどが利用可能です。</p>
+      <pre class="code"><code>fun main() {
+    // リストの作成と操作
+    println("=== List Operations ===")
+    val numbers = listOf(1, 2, 3, 4, 5)
+    val mutableNumbers = mutableListOf(1, 2, 3)
+    
+    println("Original list: $numbers")
+    // 出力: Original list: [1, 2, 3, 4, 5]
+    println("Mutable list: $mutableNumbers")
+    // 出力: Mutable list: [1, 2, 3]
+    
+    // リストの操作
+    mutableNumbers.add(4)
+    mutableNumbers.add(1, 10) // インデックス1に挿入
+    println("After adding: $mutableNumbers")
+    // 出力: After adding: [1, 10, 2, 3, 4]
+    
+    // リストの高階関数
+    val evenNumbers = numbers.filter { it % 2 == 0 }
+    val doubledNumbers = numbers.map { it * 2 }
+    val sum = numbers.sum()
+    
+    println("Even numbers: $evenNumbers")
+    // 出力: Even numbers: [2, 4]
+    println("Doubled numbers: $doubledNumbers")
+    // 出力: Doubled numbers: [2, 4, 6, 8, 10]
+    println("Sum: $sum")
+    // 出力: Sum: 15
+    
+    // セットの操作
+    println("\n=== Set Operations ===")
+    val uniqueNumbers = setOf(1, 2, 2, 3, 3, 4, 5)
+    println("Set: $uniqueNumbers")
+    // 出力: Set: [1, 2, 3, 4, 5]
+    
+    val mutableSet = mutableSetOf(1, 2, 3)
+    mutableSet.add(4)
+    mutableSet.remove(1)
+    println("Mutable set: $mutableSet")
+    // 出力: Mutable set: [2, 3, 4]
+    
+    // マップの操作
+    println("\n=== Map Operations ===")
+    val scores = mapOf("Alice" to 95, "Bob" to 87, "Charlie" to 92)
+    println("Scores: $scores")
+    // 出力: Scores: {Alice=95, Bob=87, Charlie=92}
+    
+    val mutableScores = mutableMapOf("Alice" to 95, "Bob" to 87)
+    mutableScores["Charlie"] = 92
+    mutableScores["Bob"] = 90 // 更新
+    println("Mutable scores: $mutableScores")
+    // 出力: Mutable scores: {Alice=95, Bob=90, Charlie=92}
+    
+    // マップの反復処理
+    for ((name, score) in scores) {
+        println("$name: $score")
+    }
+    // 出力:
+    // Alice: 95
+    // Bob: 87
+    // Charlie: 92
+    
+    // コレクションの変換
+    println("\n=== Collection Transformations ===")
+    val words = listOf("hello", "world", "kotlin", "programming")
+    
+    val upperCaseWords = words.map { it.uppercase() }
+    val longWords = words.filter { it.length > 5 }
+    val wordLengths = words.associateWith { it.length }
+    
+    println("Uppercase: $upperCaseWords")
+    // 出力: Uppercase: [HELLO, WORLD, KOTLIN, PROGRAMMING]
+    println("Long words: $longWords")
+    // 出力: Long words: [programming]
+    println("Word lengths: $wordLengths")
+    // 出力: Word lengths: {hello=5, world=5, kotlin=6, programming=11}
+}
+</code></pre>
+
+      <h3>PHPとの違い（コレクション）</h3>
+      <ul>
+        <li><strong>コレクションの概念</strong>: Kotlin は <code>List</code>、<code>Set</code>、<code>Map</code> で型安全なコレクション、PHP は配列で全てのデータ構造を表現</li>
+        <li><strong>イミュータビリティ</strong>: Kotlin はデフォルトでイミュータブル、PHP は配列がミュータブル</li>
+        <li><strong>高階関数</strong>: Kotlin は <code>filter</code>、<code>map</code> などの高階関数が標準、PHP は <code>array_filter</code>、<code>array_map</code> などの関数</li>
+        <li><strong>型安全性</strong>: Kotlin はコレクションの型が固定、PHP は配列の要素型が動的</li>
+        <li><strong>メソッドチェーン</strong>: Kotlin は自然なメソッドチェーン、PHP は関数の組み合わせ</li>
+      </ul>
+
+      <h2>6. 実践的なHello Worldプログラム（段階4）</h2>
+      <p>基本的な構文を組み合わせて、より実用的なプログラムを作成してみましょう。</p>
+      <pre class="code"><code>// 実践的なHello Worldプログラム
+data class User(
+    val name: String,
+    val age: Int,
+    val email: String?
+)
+
+class GreetingService {
+    private val users = mutableListOf<User>()
+    
+    fun addUser(name: String, age: Int, email: String? = null) {
+        val user = User(name, age, email)
+        users.add(user)
+        println("User added: $name")
+    }
+    
+    fun greetUser(name: String): String {
+        return when {
+            name.lowercase() == "admin" -> "Welcome, Administrator!"
+            name.length > 10 -> "Hello, $name! That's a long name!"
+            name.lowercase().contains("john") -> "Hey John! Nice to see you!"
+            else -> "Hello, $name! Welcome to Kotlin!"
+        }
+    }
+    
+    fun greetAllUsers() {
+        if (users.isEmpty()) {
+            println("No users to greet")
+            return
+        }
+        
+        println("=== Greeting All Users ===")
+        users.forEach { user ->
+            val greeting = greetUser(user.name)
+            println("$greeting (Age: ${user.age})")
+            
+            user.email?.let { email ->
+                println("  Contact: $email")
+            } ?: println("  No email provided")
+        }
+    }
+    
+    fun getUsersByAgeRange(minAge: Int, maxAge: Int): List<User> {
+        return users.filter { it.age in minAge..maxAge }
+    }
+    
+    fun getStatistics(): Map<String, Any> {
+        return mapOf(
+            "totalUsers" to users.size,
+            "averageAge" to users.map { it.age }.average(),
+            "usersWithEmail" to users.count { it.email != null },
+            "usersWithoutEmail" to users.count { it.email == null }
+        )
+    }
+}
+
+fun main() {
+    println("=== Welcome to Kotlin Hello World Program ===")
+    println()
+    
+    val greetingService = GreetingService()
+    
+    // ユーザーの追加
+    greetingService.addUser("Alice", 25, "alice@example.com")
+    // 出力: User added: Alice
+    greetingService.addUser("Bob", 30)
+    // 出力: User added: Bob
+    greetingService.addUser("Charlie", 35, "charlie@example.com")
+    // 出力: User added: Charlie
+    greetingService.addUser("Diana", 28)
+    // 出力: User added: Diana
+    greetingService.addUser("Admin", 40, "admin@example.com")
+    // 出力: User added: Admin
+    
+    println()
+    
+    // 個別の挨拶
+    val names = listOf("Alice", "Bob", "Charlie", "Diana", "Admin", "Unknown")
+    names.forEach { name ->
+        val greeting = greetingService.greetUser(name)
+        println(greeting)
+    }
+    // 出力:
+    // Hello, Alice! Welcome to Kotlin!
+    // Hello, Bob! Welcome to Kotlin!
+    // Hello, Charlie! Welcome to Kotlin!
+    // Hello, Diana! Welcome to Kotlin!
+    // Welcome, Administrator!
+    // Hello, Unknown! Welcome to Kotlin!
+    
+    println()
+    
+    // 全ユーザーへの挨拶
+    greetingService.greetAllUsers()
+    // 出力:
+    // === Greeting All Users ===
+    // Hello, Alice! Welcome to Kotlin! (Age: 25)
+    //   Contact: alice@example.com
+    // Hello, Bob! Welcome to Kotlin! (Age: 30)
+    //   No email provided
+    // Hello, Charlie! Welcome to Kotlin! (Age: 35)
+    //   Contact: charlie@example.com
+    // Hello, Diana! Welcome to Kotlin! (Age: 28)
+    //   No email provided
+    // Welcome, Administrator! (Age: 40)
+    //   Contact: admin@example.com
+    
+    println()
+    
+    // 年齢範囲での検索
+    val youngUsers = greetingService.getUsersByAgeRange(20, 30)
+    println("=== Users aged 20-30 ===")
+    youngUsers.forEach { user ->
+        println("${user.name}: ${user.age} years old")
+    }
+    // 出力:
+    // === Users aged 20-30 ===
+    // Alice: 25 years old
+    // Bob: 30 years old
+    // Diana: 28 years old
+    
+    println()
+    
+    // 統計情報
+    println("=== Statistics ===")
+    val stats = greetingService.getStatistics()
+    stats.forEach { (key, value) ->
+        when (value) {
+            is Double -> println("$key: ${String.format("%.1f", value)}")
+            else -> println("$key: $value")
+        }
+    }
+    // 出力:
+    // === Statistics ===
+    // totalUsers: 5
+    // averageAge: 31.6
+    // usersWithEmail: 3
+    // usersWithoutEmail: 2
+    
+    println()
+    println("=== Thank you for using Kotlin! ===")
+    // 出力: === Thank you for using Kotlin! ===
+}
+</code></pre>
+
+      <h3>PHPとの違い（実践的なHello Worldプログラム）</h3>
+      <ul>
+        <li><strong>データクラス</strong>: Kotlin は <code>data class</code> で構造化データ、PHP は配列やクラスで構造化データ</li>
+        <li><strong>null安全性</strong>: Kotlin は <code>email: String?</code> でnull許容型、PHP は型指定なしでnull可能</li>
+        <li><strong>安全呼び出し演算子</strong>: Kotlin は <code>email?.let</code> で安全呼び出し、PHP は <code>isset($email)</code> でnullチェック</li>
+        <li><strong>Elvis演算子</strong>: Kotlin は <code>?:</code> でElvis演算子、PHP は <code>??</code> でnull合体演算子（PHP 7.0+）</li>
+        <li><strong>when式</strong>: Kotlin は <code>when</code> 式で強力な分岐処理、PHP は <code>switch</code> 文で分岐処理</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たす <code>Calculator</code> クラスを作成してください：</p>
+      <ul>
+        <li>基本的な四則演算（加算、減算、乗算、除算）</li>
+        <li>計算履歴の記録と表示</li>
+        <li>統計情報（計算回数、平均値など）の表示</li>
+        <li>エラーハンドリング（ゼロ除算など）の実装</li>
+        <li>適切なKotlin構文の使用</li>
+      </ul>
+      <pre class="code"><code>// ここにコードを書いてください
+
+fun main() {
+    val calculator = Calculator()
+    
+    calculator.add(10, 5)
+    calculator.multiply(4, 6)
+    calculator.divide(20, 4)
+    
+    calculator.showHistory()
+    calculator.showStatistics()
+}
+</code></pre>
+      <details class="solution">
+        <summary>解答例を表示</summary>
+        <pre class="code"><code>data class Calculation(
+    val id: Int,
+    val operation: String,
+    val operand1: Double,
+    val operand2: Double,
+    val result: Double,
+    val timestamp: Long = System.currentTimeMillis()
+)
+
+class Calculator {
+    private val history = mutableListOf<Calculation>()
+    private var nextId = 1
+    
+    fun add(a: Double, b: Double): Double {
+        val result = a + b
+        addToHistory("+", a, b, result)
+        println("$a + $b = $result")
+        // 出力: 10.0 + 5.0 = 15.0
+        return result
+    }
+    
+    fun subtract(a: Double, b: Double): Double {
+        val result = a - b
+        addToHistory("-", a, b, result)
+        println("$a - $b = $result")
+        // 出力: 20.0 - 8.0 = 12.0
+        return result
+    }
+    
+    fun multiply(a: Double, b: Double): Double {
+        val result = a * b
+        addToHistory("*", a, b, result)
+        println("$a * $b = $result")
+        // 出力: 4.0 * 6.0 = 24.0
+        return result
+    }
+    
+    fun divide(a: Double, b: Double): Double? {
+        if (b == 0.0) {
+            println("Error: Division by zero!")
+            // 出力: Error: Division by zero!
+            return null
+        }
+        
+        val result = a / b
+        addToHistory("/", a, b, result)
+        println("$a / $b = $result")
+        // 出力: 20.0 / 4.0 = 5.0
+        return result
+    }
+    
+    private fun addToHistory(operation: String, operand1: Double, operand2: Double, result: Double) {
+        val calculation = Calculation(nextId++, operation, operand1, operand2, result)
+        history.add(calculation)
+    }
+    
+    fun showHistory() {
+        println("\n=== Calculation History ===")
+        if (history.isEmpty()) {
+            println("No calculations yet")
+            return
+        }
+        
+        history.forEach { calc ->
+            val date = java.text.SimpleDateFormat("HH:mm:ss")
+                .format(java.util.Date(calc.timestamp))
+            println("${calc.id}. $date - ${calc.operand1} ${calc.operation} ${calc.operand2} = ${calc.result}")
+        }
+        // 出力例:
+        // === Calculation History ===
+        // 1. 14:30:15 - 10.0 + 5.0 = 15.0
+        // 2. 14:30:16 - 20.0 - 8.0 = 12.0
+        // 3. 14:30:17 - 4.0 * 6.0 = 24.0
+        // 4. 14:30:18 - 20.0 / 4.0 = 5.0
+    }
+    
+    fun showStatistics() {
+        if (history.isEmpty()) {
+            println("No statistics available")
+            return
+        }
+        
+        val totalCalculations = history.size
+        val averageResult = history.map { it.result }.average()
+        val operationCounts = history.groupBy { it.operation }.mapValues { it.value.size }
+        
+        println("\n=== Statistics ===")
+        println("Total calculations: $totalCalculations")
+        // 出力: Total calculations: 4
+        println("Average result: ${String.format("%.2f", averageResult)}")
+        // 出力: Average result: 14.00
+        println("Operation usage:")
+        operationCounts.forEach { (operation, count) ->
+            println("  $operation: $count times")
+        }
+        // 出力:
+        // Operation usage:
+        //   +: 1 times
+        //   -: 1 times
+        //   *: 1 times
+        //   /: 1 times
+        
+        // 最大・最小値
+        val maxResult = history.maxOf { it.result }
+        val minResult = history.minOf { it.result }
+        println("Highest result: $maxResult")
+        // 出力: Highest result: 24.0
+        println("Lowest result: $minResult")
+        // 出力: Lowest result: 5.0
+    }
+    
+    fun clearHistory() {
+        history.clear()
+        nextId = 1
+        println("History cleared")
+        // 出力: History cleared
+    }
+    
+    fun getCalculationsByOperation(operation: String): List<Calculation> {
+        return history.filter { it.operation == operation }
+    }
+    
+    fun getCalculationsInRange(minResult: Double, maxResult: Double): List<Calculation> {
+        return history.filter { it.result in minResult..maxResult }
+    }
+}
+
+fun main() {
+    val calculator = Calculator()
+    
+    // 基本的な計算
+    calculator.add(10, 5)
+    calculator.subtract(20, 8)
+    calculator.multiply(4, 6)
+    calculator.divide(20, 4)
+    
+    // エラーハンドリングのテスト
+    calculator.divide(10, 0)
+    
+    // 履歴と統計の表示
+    calculator.showHistory()
+    calculator.showStatistics()
+    
+    // 特定の演算の履歴
+    println("\n=== Addition Operations ===")
+    val additions = calculator.getCalculationsByOperation("+")
+    additions.forEach { calc ->
+        println("${calc.operand1} + ${calc.operand2} = ${calc.result}")
+    }
+    // 出力:
+    // === Addition Operations ===
+    // 10.0 + 5.0 = 15.0
+    
+    // 結果範囲での検索
+    println("\n=== Results between 10 and 30 ===")
+    val rangeResults = calculator.getCalculationsInRange(10.0, 30.0)
+    rangeResults.forEach { calc ->
+        println("${calc.operand1} ${calc.operation} ${calc.operand2} = ${calc.result}")
+    }
+    // 出力:
+    // === Results between 10 and 30 ===
+    // 10.0 + 5.0 = 15.0
+    // 20.0 - 8.0 = 12.0
+    // 4.0 * 6.0 = 24.0
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-hello-world.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Hello world</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>Hello Worldプログラムは、Kotlinの基本構文を学ぶための最適な出発点です。段階的に学習することで、基本的な出力から実用的なアプリケーションまで、幅広い用途で活用できます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: Kotlinの特徴、JVM上での動作、Javaとの相互運用性</li>
+        <li><strong>基本的な構文</strong>: 変数宣言、型の明示、文字列操作、基本的な計算</li>
+        <li><strong>関数の定義</strong>: 基本的な関数、戻り値のある関数、デフォルト値、名前付き引数</li>
+        <li><strong>制御構文</strong>: if文、when文、forループ、whileループ、do-whileループ</li>
+        <li><strong>コレクション</strong>: List、Set、Mapの操作、高階関数、コレクションの変換</li>
+        <li><strong>実践的なプログラム</strong>: ユーザー管理システム、計算機システムでの構文の活用</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>言語の概念</strong>: KotlinはJVM上で動作する静的型付け言語、PHPはWebサーバー上で動作する動的型付け言語</li>
+        <li><strong>メイン関数</strong>: Kotlinはfun main()でメイン関数、PHPは?&gt;でスクリプト実行</li>
+        <li><strong>変数宣言</strong>: Kotlinはvalとvarで変数宣言、PHPは$で変数宣言</li>
+        <li><strong>型の明示</strong>: Kotlinはval number: Int = 42で型明示、PHPは$number = 42で型推論</li>
+        <li><strong>関数の定義</strong>: Kotlinはfunキーワードで関数定義、PHPはfunctionキーワードで関数定義</li>
+        <li><strong>パラメータの型</strong>: Kotlinはname: Stringで型指定、PHPは$nameで型指定なし</li>
+        <li><strong>制御構文</strong>: Kotlinは制御構文が式として値を返す、PHPは制御構文が文として値を返さない</li>
+        <li><strong>コレクション</strong>: KotlinはList、Set、Mapで型安全なコレクション、PHPは配列で全てのデータ構造を表現</li>
+        <li><strong>データクラス</strong>: Kotlinはdata classで構造化データ、PHPは配列やクラスで構造化データ</li>
+        <li><strong>null安全性</strong>: Kotlinは型システムレベルでnull安全性、PHPは実行時にnullチェック</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>Hello Worldプログラムの基本を理解したら、次は基本的な型、コレクション、制御構文など、Kotlinのより詳細な機能を学びましょう。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./null-safety.html">← 前へ: Null safety</a>
+        <a class="next" href="./basic-types.html">次へ: Basic types →</a>
+      </nav>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <small>原典は上記リンクをご確認ください。</small>
+      </div>
+    </footer>
+  </body>
+  </html>

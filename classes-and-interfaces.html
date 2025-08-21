@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Classes and interfaces | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container content">
+      <h1>Classes and interfaces</h1>
+      <p class="lede">クラスとインターフェースの基本概念と、継承、実装、委譲の仕組みを学びます。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>Kotlinのクラスとインターフェースは、オブジェクト指向プログラミングの基盤となる重要な概念です。クラスはオブジェクトの設計図、インターフェースは契約を定義します。</p>
+
+      <pre class="code"><code>// 基本的なクラス定義
+class Person(val name: String, var age: Int) {
+    fun introduce() = "I'm $name, $age years old"
+}
+
+// 基本的なインターフェース定義
+interface Greetable {
+    fun greet(): String
+}
+
+fun main() {
+    val person = Person("Alice", 25)
+    println(person.introduce()) // 出力: I'm Alice, 25 years old
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>クラス定義</strong>: Kotlin は <code>class</code> キーワードで簡潔に定義、PHP は <code>class</code> キーワードで定義</li>
+        <li><strong>プロパティ宣言</strong>: Kotlin はコンストラクタで <code>val</code>/<code>var</code> を直接宣言、PHP はコンストラクタ内でプロパティを初期化</li>
+        <li><strong>インターフェース</strong>: Kotlin は <code>interface</code> キーワード、PHP も <code>interface</code> キーワード</li>
+      </ul>
+
+      <h2>2. クラスの継承（段階2）</h2>
+      <p>Kotlinでは、クラスはデフォルトで <code>final</code>（継承不可）です。継承を許可するには <code>open</code> キーワードを使用します。</p>
+      <pre class="code"><code>open class Animal(val name: String) {
+    open fun makeSound() = "Some sound"
+}
+
+class Dog(name: String) : Animal(name) {
+    override fun makeSound() = "Woof!"
+}
+
+class Cat(name: String) : Animal(name) {
+    override fun makeSound() = "Meow!"
+}
+
+fun main() {
+    val dog = Dog("Buddy")
+    val cat = Cat("Whiskers")
+    
+    println("${dog.name}: ${dog.makeSound()}") // 出力: Buddy: Woof!
+    println("${cat.name}: ${cat.makeSound()}") // 出力: Whiskers: Meow!
+}
+</code></pre>
+
+      <h3>PHPとの違い（クラスの継承）</h3>
+      <ul>
+        <li><strong>継承の制御</strong>: Kotlin はデフォルトで <code>final</code>、PHP はデフォルトで継承可能</li>
+        <li><strong>オーバーライド</strong>: Kotlin は <code>override</code> キーワードが必須、PHP は <code>override</code> キーワードは任意</li>
+        <li><strong>メソッドの継承</strong>: Kotlin は <code>open</code> で継承可能、PHP は <code>final</code> で継承不可</li>
+      </ul>
+
+      <h2>3. インターフェースの実装（段階2）</h2>
+      <p>インターフェースは、クラスが実装すべきメソッドの契約を定義します。Kotlinでは複数のインターフェースを実装できます。</p>
+      <pre class="code"><code>interface Movable {
+    fun move()
+}
+
+interface Soundable {
+    fun makeSound()
+}
+
+class Bird : Animal("Bird"), Movable, Soundable {
+    override fun makeSound() = "Tweet!"
+    
+    override fun move() {
+        println("Flying through the sky")
+    }
+}
+
+fun main() {
+    val bird = Bird()
+    bird.makeSound() // 出力: Tweet!
+    bird.move()      // 出力: Flying through the sky
+}
+</code></pre>
+
+      <h3>PHPとの違い（インターフェースの実装）</h3>
+      <ul>
+        <li><strong>多重実装</strong>: Kotlin は複数インターフェースの実装が標準、PHP も複数インターフェースの実装が可能</li>
+        <li><strong>メソッド実装</strong>: Kotlin は <code>override</code> キーワードが必須、PHP は <code>implements</code> で実装</li>
+        <li><strong>デフォルト実装</strong>: Kotlin はインターフェースでデフォルト実装が可能、PHP 8.0以降でデフォルト実装が可能</li>
+      </ul>
+
+      <h2>4. 抽象クラス（段階3）</h2>
+      <p>抽象クラスは、完全に実装されていないクラスで、抽象メソッドを持つことができます。インスタンス化はできませんが、継承の基盤として使用されます。</p>
+      <pre class="code"><code>abstract class Vehicle(val name: String) {
+    abstract fun startEngine()
+    
+    fun getInfo() = "Vehicle: $name"
+}
+
+class Car(name: String) : Vehicle(name) {
+    override fun startEngine() {
+        println("Car engine started")
+    }
+}
+
+class Motorcycle(name: String) : Vehicle(name) {
+    override fun startEngine() {
+        println("Motorcycle engine started")
+    }
+}
+
+fun main() {
+    val car = Car("Toyota")
+    val motorcycle = Motorcycle("Honda")
+    
+    println(car.getInfo())      // 出力: Vehicle: Toyota
+    car.startEngine()           // 出力: Car engine started
+    
+    println(motorcycle.getInfo()) // 出力: Vehicle: Honda
+    motorcycle.startEngine()      // 出力: Motorcycle engine started
+}
+</code></pre>
+
+      <h3>PHPとの違い（抽象クラス）</h3>
+      <ul>
+        <li><strong>抽象クラスの概念</strong>: Kotlin と PHP は抽象クラスの概念が類似</li>
+        <li><strong>抽象メソッド</strong>: Kotlin は <code>abstract</code> キーワード、PHP も <code>abstract</code> キーワード</li>
+        <li><strong>インスタンス化</strong>: 両言語とも抽象クラスのインスタンス化は不可</li>
+      </ul>
+
+      <h2>5. 委譲（Delegation）（段階3）</h2>
+      <p>Kotlinの委譲は、<code>by</code> キーワードを使用して、インターフェースの実装を他のクラスに委譲する機能です。</p>
+      <pre class="code"><code>interface Database {
+    fun save(data: String)
+    fun load(id: String): String?
+}
+
+class RealDatabase : Database {
+    private val storage = mutableMapOf<String, String>()
+    
+    override fun save(data: String) {
+        storage["data"] = data
+        println("Data saved to real database")
+    }
+    
+    override fun load(id: String): String? {
+        return storage[id]
+    }
+}
+
+class DatabaseProxy(private val database: Database) : Database by database {
+    override fun save(data: String) {
+        println("Logging save operation")
+        database.save(data)
+        println("Save operation completed")
+    }
+}
+
+fun main() {
+    val realDb = RealDatabase()
+    val proxy = DatabaseProxy(realDb)
+    
+    proxy.save("Important data")
+    // 出力:
+    // Logging save operation
+    // Data saved to real database
+    // Save operation completed
+    
+    val data = proxy.load("data")
+    println("Loaded: $data") // 出力: Loaded: Important data
+}
+</code></pre>
+
+      <h3>PHPとの違い（委譲）</h3>
+      <ul>
+        <li><strong>委譲の言語サポート</strong>: Kotlin は <code>by</code> キーワードで委譲を言語レベルでサポート、PHP は委譲パターンを手動で実装</li>
+        <li><strong>実装の簡潔性</strong>: Kotlin は委譲が簡潔に記述可能、PHP は各メソッドを手動で委譲</li>
+        <li><strong>型安全性</strong>: Kotlin は委譲の型安全性が保証される、PHP は実行時の型チェック</li>
+      </ul>
+
+      <h2>6. データクラス（段階4）</h2>
+      <p>データクラスは、データを保持するためのクラスで、<code>equals</code>、<code>hashCode</code>、<code>toString</code>、<code>copy</code> メソッドが自動生成されます。</p>
+      <pre class="code"><code>data class Point(val x: Int, val y: Int) {
+    fun distance(other: Point): Double {
+        val dx = x - other.x
+        val dy = y - other.y
+        return kotlin.math.sqrt((dx * dx + dy * dy).toDouble())
+    }
+}
+
+fun main() {
+    val p1 = Point(0, 0)
+    val p2 = Point(3, 4)
+    
+    println("Distance: ${p1.distance(p2)}") // 出力: Distance: 5.0
+    
+    // 自動生成されたメソッド
+    println(p1) // 出力: Point(x=0, y=0)
+    println(p1 == p2) // 出力: false
+    
+    val p3 = p1.copy(x = 1) // 新しいインスタンスを作成
+    println(p3) // 出力: Point(x=1, y=0)
+}
+</code></pre>
+
+      <h3>PHPとの違い（データクラス）</h3>
+      <ul>
+        <li><strong>データクラスの存在</strong>: Kotlin は <code>data class</code> で自動メソッド生成、PHP はデータクラスが存在しない</li>
+        <li><strong>自動生成メソッド</strong>: Kotlin は equals、hashCode、toString、copy が自動生成、PHP は手動で実装</li>
+        <li><strong>イミュータビリティ</strong>: Kotlin は <code>val</code> でイミュータブル、PHP はプロパティの可変性を制御</li>
+      </ul>
+
+      <h2>7. シールクラス（段階4）</h2>
+      <p>シールクラスは、限られた数のサブクラスしか持てないクラスです。when式で網羅的なチェックが可能になります。</p>
+      <pre class="code"><code>sealed class Result<out T> {
+    data class Success<T>(val data: T) : Result<T>()
+    data class Error(val message: String) : Result<Nothing>()
+    object Loading : Result<Nothing>()
+}
+
+fun handleResult(result: Result<String>) = when (result) {
+    is Result.Success -> "Success: ${result.data}"
+    is Result.Error -> "Error: ${result.message}"
+    is Result.Loading -> "Loading..."
+}
+
+fun main() {
+    val results = listOf(
+        Result.Success("Data loaded"),
+        Result.Error("Network error"),
+        Result.Loading
+    )
+    
+    results.forEach { result ->
+        println(handleResult(result))
+    }
+    // 出力:
+    // Success: Data loaded
+    // Error: Network error
+    // Loading...
+}
+</code></pre>
+
+      <h3>PHPとの違い（シールクラス）</h3>
+      <ul>
+        <li><strong>シールクラスの存在</strong>: Kotlin は <code>sealed class</code> で制限された継承、PHP はシールクラスが存在しない</li>
+        <li><strong>網羅性チェック</strong>: Kotlin は when式で網羅性チェックが可能、PHP は switch文で網羅性チェックが限定的</li>
+        <li><strong>型安全性</strong>: Kotlin はシールクラスで型安全性が向上、PHP は継承制限が弱い</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たすクラス階層を作成してください：</p>
+      <ul>
+        <li>抽象クラス <code>Shape</code> を作成し、<code>area()</code> と <code>perimeter()</code> の抽象メソッドを持つ</li>
+        <li><code>Circle</code>、<code>Rectangle</code>、<code>Triangle</code> クラスを作成し、<code>Shape</code> を継承</li>
+        <li>各クラスで適切な面積と周長の計算を実装</li>
+        <li>シールクラス <code>ShapeType</code> を作成し、各図形の種類を表現</li>
+      </ul>
+      <pre class="code"><code>// ここにコードを書いてください
+
+fun main() {
+    val shapes = listOf(
+        Circle(5.0),
+        Rectangle(4.0, 6.0),
+        Triangle(3.0, 4.0, 5.0)
+    )
+    
+    shapes.forEach { shape ->
+        println("${shape.javaClass.simpleName}:")
+        println("  Area: ${shape.area()}")
+        println("  Perimeter: ${shape.perimeter()}")
+    }
+    // 出力例:
+    // Circle:
+    //   Area: 78.53981633974483
+    //   Perimeter: 31.41592653589793
+    // Rectangle:
+    //   Area: 24.0
+    //   Perimeter: 20.0
+    // Triangle:
+    //   Area: 6.0
+    //   Perimeter: 12.0
+}
+</code></pre>
+      <details class="solution">
+        <summary>解答例を表示</summary>
+        <pre class="code"><code>abstract class Shape {
+    abstract fun area(): Double
+    abstract fun perimeter(): Double
+}
+
+sealed class ShapeType {
+    object Circle : ShapeType()
+    object Rectangle : ShapeType()
+    object Triangle : ShapeType()
+}
+
+class Circle(private val radius: Double) : Shape() {
+    override fun area(): Double = Math.PI * radius * radius
+    override fun perimeter(): Double = 2 * Math.PI * radius
+}
+
+class Rectangle(private val width: Double, private val height: Double) : Shape() {
+    override fun area(): Double = width * height
+    override fun perimeter(): Double = 2 * (width + height)
+}
+
+class Triangle(
+    private val sideA: Double,
+    private val sideB: Double,
+    private val sideC: Double
+) : Shape() {
+    override fun area(): Double {
+        val s = (sideA + sideB + sideC) / 2
+        return kotlin.math.sqrt(s * (s - sideA) * (s - sideB) * (s - sideC))
+    }
+    
+    override fun perimeter(): Double = sideA + sideB + sideC
+}
+
+fun main() {
+    val shapes = listOf(
+        Circle(5.0),
+        Rectangle(4.0, 6.0),
+        Triangle(3.0, 4.0, 5.0)
+    )
+    
+    shapes.forEach { shape ->
+        println("${shape.javaClass.simpleName}:")
+        println("  Area: ${shape.area()}")
+        println("  Perimeter: ${shape.perimeter()}")
+    }
+    // 出力例:
+    // Circle:
+    //   Area: 78.53981633974483
+    //   Perimeter: 31.41592653589793
+    // Rectangle:
+    //   Area: 24.0
+    //   Perimeter: 20.0
+    // Triangle:
+    //   Area: 6.0
+    //   Perimeter: 12.0
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-intermediate-classes-interfaces.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Intermediate: Classes and interfaces</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>クラスとインターフェースは、Kotlinのオブジェクト指向プログラミングの基盤となる重要な概念です。段階的に学習することで、継承、実装、委譲の仕組みを理解できます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: クラスとインターフェースの基本的な定義と使用方法</li>
+        <li><strong>クラスの継承</strong>: openキーワード、overrideキーワード、継承の制御</li>
+        <li><strong>インターフェースの実装</strong>: 多重実装、抽象メソッド、デフォルト実装</li>
+        <li><strong>抽象クラス</strong>: 抽象メソッド、不完全な実装、継承の基盤</li>
+        <li><strong>委譲</strong>: byキーワード、インターフェース実装の委譲</li>
+        <li><strong>データクラス</strong>: 自動生成メソッド、イミュータビリティ</li>
+        <li><strong>シールクラス</strong>: 制限された継承、網羅性チェック</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>継承の制御</strong>: Kotlinはデフォルトでfinal、PHPはデフォルトで継承可能</li>
+        <li><strong>委譲の言語サポート</strong>: Kotlinはbyキーワードで委譲をサポート、PHPは手動実装</li>
+        <li><strong>データクラス</strong>: Kotlinはデータクラスで自動メソッド生成、PHPはデータクラスが存在しない</li>
+        <li><strong>シールクラス</strong>: Kotlinはシールクラスで制限された継承、PHPはシールクラスが存在しない</li>
+        <li><strong>型安全性</strong>: Kotlinはコンパイル時の型チェック、PHPは実行時の型チェック</li>
+        <li><strong>IDE支援</strong>: Kotlinは強力なIDE支援、PHPは限定的なIDE支援</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>クラスとインターフェースの基本を理解したら、次はオブジェクト宣言、コンパニオンオブジェクト、匿名オブジェクトなど、Kotlin特有のオブジェクト関連の機能を学びましょう。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./lambda-with-receiver.html">← 前へ: Lambda expressions with receiver</a>
+        <a class="next" href="./objects.html">次へ: Objects →</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><small>原典は Kotlin 公式ドキュメントをご確認ください。</small></div>
+    </footer>
+  </body>
+  </html>

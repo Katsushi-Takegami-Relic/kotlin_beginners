@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Open and special classes | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container content">
+      <h1>Open and special classes</h1>
+      <p class="lede">オープンクラス、抽象クラス、データクラス、シールクラスなど、Kotlinの特殊なクラス機能を学びます。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>Kotlinでは、クラスはデフォルトで <code>final</code>（継承不可）です。継承を許可するには <code>open</code> キーワードを使用し、さらに特殊な用途に応じて様々なクラス種別が用意されています。</p>
+
+      <pre class="code"><code>// デフォルトでfinal（継承不可）
+class FinalClass(val name: String) {
+    fun display() = "I am $name"
+}
+
+// openキーワードで継承可能
+open class OpenClass(val name: String) {
+    open fun display() = "I am $name"
+}
+
+// 継承
+class SubClass(name: String) : OpenClass(name) {
+    override fun display() = "I am a subclass of $name"
+}
+
+fun main() {
+    val final = FinalClass("Final")
+    val open = OpenClass("Open")
+    val sub = SubClass("Sub")
+    
+    println(final.display()) // 出力: I am Final
+    println(open.display())  // 出力: I am Open
+    println(sub.display())   // 出力: I am a subclass of Sub
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>継承の制御</strong>: Kotlin はデフォルトで <code>final</code>、PHP はデフォルトで継承可能</li>
+        <li><strong>openキーワード</strong>: Kotlin は <code>open</code> で継承を許可、PHP は <code>final</code> で継承を禁止</li>
+        <li><strong>設計思想</strong>: Kotlin は継承を制限することで設計の安全性を重視、PHP は継承の柔軟性を重視</li>
+      </ul>
+
+      <h2>2. オープンクラス（段階2）</h2>
+      <p>オープンクラスは、<code>open</code> キーワードを使用して継承を許可するクラスです。継承可能なメソッドやプロパティにも <code>open</code> キーワードが必要です。</p>
+      <pre class="code"><code>open class Vehicle(val brand: String, val model: String) {
+    open val type: String = "Unknown"
+    
+    open fun start() {
+        println("Starting $brand $model")
+    }
+    
+    open fun stop() {
+        println("Stopping $brand $model")
+    }
+    
+    fun getInfo(): String = "$brand $model ($type)"
+}
+
+class Car(brand: String, model: String) : Vehicle(brand, model) {
+    override val type: String = "Car"
+    
+    override fun start() {
+        println("Inserting key and starting $brand $model")
+    }
+    
+    override fun stop() {
+        println("Turning off engine of $brand $model")
+    }
+}
+
+class Motorcycle(brand: String, model: String) : Vehicle(brand, model) {
+    override val type: String = "Motorcycle"
+    
+    override fun start() {
+        println("Kick-starting $brand $model")
+    }
+}
+
+fun main() {
+    val car = Car("Toyota", "Camry")
+    val motorcycle = Motorcycle("Honda", "CBR")
+    
+    println(car.getInfo())      // 出力: Toyota Camry (Car)
+    car.start()                 // 出力: Inserting key and starting Toyota Camry
+    car.stop()                  // 出力: Turning off engine of Toyota Camry
+    
+    println(motorcycle.getInfo()) // 出力: Honda CBR (Motorcycle)
+    motorcycle.start()            // 出力: Kick-starting Honda CBR
+    motorcycle.stop()             // 出力: Stopping Honda CBR
+}
+</code></pre>
+
+      <h3>PHPとの違い（オープンクラス）</h3>
+      <ul>
+        <li><strong>継承の明示</strong>: Kotlin は <code>open</code> で継承可能を明示、PHP はデフォルトで継承可能</li>
+        <li><strong>メソッドのオーバーライド</strong>: Kotlin は <code>open</code> と <code>override</code> が必須、PHP は <code>final</code> で継承不可を明示</li>
+        <li><strong>プロパティのオーバーライド</strong>: Kotlin は <code>open val</code> でプロパティのオーバーライドが可能、PHP はプロパティのオーバーライドが限定的</li>
+      </ul>
+
+      <h2>3. 抽象クラス（段階2）</h2>
+      <p>抽象クラスは、完全に実装されていないクラスで、抽象メソッドを持つことができます。インスタンス化はできませんが、継承の基盤として使用されます。</p>
+      <pre class="code"><code>abstract class Shape(val name: String) {
+    abstract fun area(): Double
+    abstract fun perimeter(): Double
+    
+    fun displayInfo() {
+        println("Shape: $name")
+        println("Area: ${area()}")
+        println("Perimeter: ${perimeter()}")
+    }
+}
+
+class Circle(name: String, private val radius: Double) : Shape(name) {
+    override fun area(): Double = Math.PI * radius * radius
+    
+    override fun perimeter(): Double = 2 * Math.PI * radius
+}
+
+class Rectangle(
+    name: String,
+    private val width: Double,
+    private val height: Double
+) : Shape(name) {
+    override fun area(): Double = width * height
+    
+    override fun perimeter(): Double = 2 * (width + height)
+}
+
+fun main() {
+    val circle = Circle("My Circle", 5.0)
+    val rectangle = Rectangle("My Rectangle", 4.0, 6.0)
+    
+    circle.displayInfo()
+    // 出力:
+    // Shape: My Circle
+    // Area: 78.53981633974483
+    // Perimeter: 31.41592653589793
+    
+    rectangle.displayInfo()
+    // 出力:
+    // Shape: My Rectangle
+    // Area: 24.0
+    // Perimeter: 20.0
+}
+</code></pre>
+
+      <h3>PHPとの違い（抽象クラス）</h3>
+      <ul>
+        <li><strong>抽象クラスの概念</strong>: Kotlin と PHP は抽象クラスの概念が類似</li>
+        <li><strong>抽象メソッド</strong>: Kotlin は <code>abstract</code> キーワード、PHP も <code>abstract</code> キーワード</li>
+        <li><strong>インスタンス化</strong>: 両言語とも抽象クラスのインスタンス化は不可</li>
+        <li><strong>実装の強制</strong>: Kotlin は抽象メソッドの実装が強制される、PHP も抽象メソッドの実装が強制される</li>
+      </ul>
+
+      <h2>4. データクラス（段階3）</h2>
+      <p>データクラスは、データを保持するためのクラスで、<code>equals</code>、<code>hashCode</code>、<code>toString</code>、<code>copy</code> メソッドが自動生成されます。</p>
+      <pre class="code"><code>data class Person(
+    val id: Int,
+    val name: String,
+    val email: String,
+    var age: Int
+) {
+    fun isAdult(): Boolean = age >= 18
+    
+    fun getDisplayName(): String = "$name (ID: $id)"
+}
+
+data class Address(
+    val street: String,
+    val city: String,
+    val country: String,
+    val postalCode: String
+)
+
+fun main() {
+    val person1 = Person(1, "Alice", "alice@example.com", 25)
+    val person2 = Person(2, "Bob", "bob@example.com", 17)
+    
+    // 自動生成されたtoString
+    println(person1) // 出力: Person(id=1, name=Alice, email=alice@example.com, age=25)
+    
+    // 自動生成されたequals
+    val person3 = Person(1, "Alice", "alice@example.com", 25)
+    println(person1 == person3) // 出力: true
+    
+    // 自動生成されたcopy
+    val person4 = person1.copy(name = "Alice Smith", age = 26)
+    println(person4) // 出力: Person(id=1, name=Alice Smith, email=alice@example.com, age=26)
+    
+    // データクラスの分解
+    val (id, name, email, age) = person1
+    println("ID: $id, Name: $name, Email: $email, Age: $age") // 出力: ID: 1, Name: Alice, Email: alice@example.com, Age: 25
+    
+    // ネストしたデータクラス
+    val address = Address("123 Main St", "New York", "USA", "10001")
+    val personWithAddress = person1.copy() to address
+    println(personWithAddress) // 出力: (Person(id=1, name=Alice, email=alice@example.com, age=25), Address(street=123 Main St, city=New York, country=USA, postalCode=10001))
+}
+</code></pre>
+
+      <h3>PHPとの違い（データクラス）</h3>
+      <ul>
+        <li><strong>データクラスの存在</strong>: Kotlin は <code>data class</code> で自動メソッド生成、PHP はデータクラスが存在しない</li>
+        <li><strong>自動生成メソッド</strong>: Kotlin は equals、hashCode、toString、copy が自動生成、PHP は手動で実装</li>
+        <li><strong>分解代入</strong>: Kotlin はデータクラスで分解代入が可能、PHP は配列での分解代入が限定的</li>
+        <li><strong>イミュータビリティ</strong>: Kotlin は <code>val</code> でイミュータブル、PHP はプロパティの可変性を制御</li>
+      </ul>
+
+      <h2>5. シールクラス（段階3）</h2>
+      <p>シールクラスは、限られた数のサブクラスしか持てないクラスです。when式で網羅的なチェックが可能になり、型安全性が向上します。</p>
+      <pre class="code"><code>sealed class NetworkResult<out T> {
+    data class Success<T>(val data: T) : NetworkResult<T>()
+    data class Error(val message: String, val code: Int) : NetworkResult<Nothing>()
+    data object Loading : NetworkResult<Nothing>()
+    data object Empty : NetworkResult<Nothing>()
+}
+
+fun handleNetworkResult(result: NetworkResult<String>): String = when (result) {
+    is NetworkResult.Success -> "Success: ${result.data}"
+    is NetworkResult.Error -> "Error ${result.code}: ${result.message}"
+    is NetworkResult.Loading -> "Loading..."
+    is NetworkResult.Empty -> "No data available"
+}
+
+fun processNetworkRequest(): NetworkResult<String> {
+    // シミュレーション
+    return when ((0..3).random()) {
+        0 -> NetworkResult.Success("Data received")
+        1 -> NetworkResult.Error("Network timeout", 408)
+        2 -> NetworkResult.Loading
+        else -> NetworkResult.Empty
+    }
+}
+
+fun main() {
+    repeat(5) {
+        val result = processNetworkRequest()
+        println("Result: ${handleNetworkResult(result)}") // 出力例: Result: Success: Data received
+    }
+    // 出力例:
+    // Result: Success: Data received
+    // Result: Error 408: Network timeout
+    // Result: Loading...
+    // Result: No data available
+    // Result: Success: Data received
+}
+</code></pre>
+
+      <h3>PHPとの違い（シールクラス）</h3>
+      <ul>
+        <li><strong>シールクラスの存在</strong>: Kotlin は <code>sealed class</code> で制限された継承、PHP はシールクラスが存在しない</li>
+        <li><strong>網羅性チェック</strong>: Kotlin は when式で網羅性チェックが可能、PHP は switch文で網羅性チェックが限定的</li>
+        <li><strong>型安全性</strong>: Kotlin はシールクラスで型安全性が向上、PHP は継承制限が弱い</li>
+        <li><strong>パターンマッチング</strong>: Kotlin はシールクラスで強力なパターンマッチング、PHP はパターンマッチングが限定的</li>
+      </ul>
+
+      <h2>6. 列挙クラス（段階4）</h2>
+      <p>列挙クラスは、限られた数の定数を表現するために使用されます。各定数は独自のプロパティやメソッドを持つことができます。</p>
+      <pre class="code"><code>enum class DayOfWeek(val displayName: String, val isWeekend: Boolean) {
+    MONDAY("月曜日", false) {
+        override fun getGreeting() = "月曜日、頑張りましょう！"
+    },
+    TUESDAY("火曜日", false) {
+        override fun getGreeting() = "火曜日、調子はどうですか？"
+    },
+    WEDNESDAY("水曜日", false) {
+        override fun getGreeting() = "水曜日、一週間の真ん中です"
+    },
+    THURSDAY("木曜日", false) {
+        override fun getGreeting() = "木曜日、週末まであと少し"
+    },
+    FRIDAY("金曜日", false) {
+        override fun getGreeting() = "金曜日、週末が楽しみですね"
+    },
+    SATURDAY("土曜日", true) {
+        override fun getGreeting() = "土曜日、リラックスタイム"
+    },
+    SUNDAY("日曜日", true) {
+        override fun getGreeting() = "日曜日、ゆっくり休んでください"
+    };
+    
+    abstract fun getGreeting(): String
+    
+    fun isWorkDay(): Boolean = !isWeekend
+}
+
+fun main() {
+    val today = DayOfWeek.MONDAY
+    
+    println("Today: ${today.displayName}") // 出力: Today: 月曜日
+    println("Is weekend: ${today.isWeekend}") // 出力: Is weekend: false
+    println("Is work day: ${today.isWorkDay()}") // 出力: Is work day: true
+    println("Greeting: ${today.getGreeting()}") // 出力: Greeting: 月曜日、頑張りましょう！
+    
+    // 全ての曜日をループ
+    DayOfWeek.values().forEach { day ->
+        println("${day.displayName}: ${day.getGreeting()}")
+    }
+    // 出力:
+    // 月曜日: 月曜日、頑張りましょう！
+    // 火曜日: 火曜日、調子はどうですか？
+    // 水曜日: 水曜日、一週間の真ん中です
+    // 木曜日: 木曜日、週末まであと少し
+    // 金曜日: 金曜日、週末が楽しみですね
+    // 土曜日: 土曜日、リラックスタイム
+    // 日曜日: 日曜日、ゆっくり休んでください
+    
+    // 特定の条件でフィルタ
+    val workDays = DayOfWeek.values().filter { it.isWorkDay() }
+    println("Work days: ${workDays.map { it.displayName }}") // 出力: Work days: [月曜日, 火曜日, 水曜日, 木曜日, 金曜日]
+}
+</code></pre>
+
+      <h3>PHPとの違い（列挙クラス）</h3>
+      <ul>
+        <li><strong>列挙クラスの機能</strong>: Kotlin は列挙クラスでメソッドやプロパティを持つ、PHP 8.1以降で列挙クラスがサポート</li>
+        <li><strong>抽象メソッド</strong>: Kotlin は列挙クラスで抽象メソッドが可能、PHP 8.1以降でも抽象メソッドのサポートが限定的</li>
+        <li><strong>パターンマッチング</strong>: Kotlin は列挙クラスで強力なパターンマッチング、PHP はswitch文での処理</li>
+        <li><strong>型安全性</strong>: Kotlin は列挙クラスで型安全性が保証される、PHP は列挙クラスでも型安全性が限定的</li>
+      </ul>
+
+      <h2>7. インライン値クラス（段階4）</h2>
+      <p>インライン値クラスは、実行時にはプリミティブ型として扱われ、メモリ効率が良いクラスです。型安全性を保ちながらパフォーマンスを向上させます。</p>
+      <pre class="code"><code>@JvmInline
+value class UserId(val value: Int) {
+    fun isValid(): Boolean = value > 0
+    
+    fun toDisplayString(): String = "User #$value"
+}
+
+@JvmInline
+value class Email(val value: String) {
+    fun isValid(): Boolean = value.contains("@") && value.contains(".")
+    
+    fun getDomain(): String = value.substringAfter("@")
+}
+
+@JvmInline
+value class Password(val value: String) {
+    fun isValid(): Boolean = value.length >= 8
+    
+    fun getStrength(): String = when {
+        value.length >= 12 -> "Strong"
+        value.length >= 8 -> "Medium"
+        else -> "Weak"
+    }
+}
+
+class User(
+    val id: UserId,
+    val email: Email,
+    val password: Password
+) {
+    fun displayInfo() {
+        println("ID: ${id.toDisplayString()}")
+        println("Email: ${email.value} (Domain: ${email.getDomain()})")
+        println("Password strength: ${password.getStrength()}")
+    }
+}
+
+fun main() {
+    val userId = UserId(123)
+    val email = Email("user@example.com")
+    val password = Password("securepass123")
+    
+    val user = User(userId, email, password)
+    user.displayInfo()
+    // 出力:
+    // ID: User #123
+    // Email: user@example.com (Domain: example.com)
+    // Password strength: Strong
+    
+    // インライン値クラスの検証
+    println("User ID valid: ${userId.isValid()}") // 出力: User ID valid: true
+    println("Email valid: ${email.isValid()}") // 出力: Email valid: true
+    println("Password valid: ${password.isValid()}") // 出力: Password valid: true
+}
+</code></pre>
+
+      <h3>PHPとの違い（インライン値クラス）</h3>
+      <ul>
+        <li><strong>インライン値クラスの存在</strong>: Kotlin は <code>@JvmInline value class</code> でインライン値クラス、PHP はインライン値クラスが存在しない</li>
+        <li><strong>メモリ効率</strong>: Kotlin はインライン値クラスでメモリ効率が向上、PHP はオブジェクトとしてメモリ使用</li>
+        <li><strong>型安全性</strong>: Kotlin はインライン値クラスで型安全性が保証される、PHP はプリミティブ型での型安全性が限定的</li>
+        <li><strong>パフォーマンス</strong>: Kotlin はインライン値クラスでパフォーマンスが向上、PHP はオブジェクトのオーバーヘッド</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たすクラス階層を作成してください：</p>
+      <ul>
+        <li>抽象クラス <code>Animal</code> を作成し、<code>makeSound()</code> と <code>move()</code> の抽象メソッドを持つ</li>
+        <li>シールクラス <code>PetType</code> を作成し、<code>Dog</code>、<code>Cat</code>、<code>Bird</code> の3つのサブクラスを持つ</li>
+        <li>データクラス <code>Pet</code> を作成し、名前、年齢、種類を持つ</li>
+        <li>列挙クラス <code>Size</code> を作成し、<code>SMALL</code>、<code>MEDIUM</code>、<code>LARGE</code> を持つ</li>
+      </ul>
+      <pre class="code"><code>// ここにコードを書いてください
+
+fun main() {
+    val pets = listOf(
+        Pet("Buddy", 3, PetType.Dog, Size.MEDIUM),
+        Pet("Whiskers", 2, PetType.Cat, Size.SMALL),
+        Pet("Polly", 1, PetType.Bird, Size.SMALL)
+    )
+    
+    pets.forEach { pet ->
+        println("${pet.name} (${pet.type}): ${pet.size}")
+        pet.makeSound()
+        pet.move()
+        println()
+    }
+}
+</code></pre>
+      <details class="solution">
+        <summary>解答例を表示</summary>
+        <pre class="code"><code>abstract class Animal {
+    abstract fun makeSound()
+    abstract fun move()
+}
+
+sealed class PetType : Animal() {
+    class Dog : PetType() {
+        override fun makeSound() = println("Woof!")
+        override fun move() = println("Running on four legs")
+    }
+    
+    class Cat : PetType() {
+        override fun makeSound() = println("Meow!")
+        override fun move() = println("Walking gracefully")
+    }
+    
+    class Bird : PetType() {
+        override fun makeSound() = println("Tweet!")
+        override fun move() = println("Flying through the air")
+    }
+}
+
+data class Pet(
+    val name: String,
+    val age: Int,
+    val type: PetType,
+    val size: Size
+) {
+    fun makeSound() = type.makeSound()
+    fun move() = type.move()
+}
+
+enum class Size(val displayName: String) {
+    SMALL("Small"),
+    MEDIUM("Medium"),
+    LARGE("Large")
+}
+
+fun main() {
+    val pets = listOf(
+        Pet("Buddy", 3, PetType.Dog(), Size.MEDIUM),
+        Pet("Whiskers", 2, PetType.Cat(), Size.SMALL),
+        Pet("Polly", 1, PetType.Bird(), Size.SMALL)
+    )
+    
+    pets.forEach { pet ->
+        println("${pet.name} (${pet.type.javaClass.simpleName}): ${pet.size.displayName}")
+        // 出力例:
+        // Buddy (Dog): Medium
+        // Whiskers (Cat): Small
+        // Polly (Bird): Small
+        pet.makeSound()
+        // 出力:
+        // Woof!
+        // Meow!
+        // Tweet!
+        pet.move()
+        // 出力:
+        // Running on four legs
+        // Walking gracefully
+        // Flying through the air
+        println()
+    }
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-intermediate-open-special-classes.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Intermediate: Open and special classes</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>オープンクラスと特殊クラスは、Kotlinの柔軟で強力なクラス設計を支える重要な機能です。段階的に学習することで、適切なクラス種別の選択と使用方法を理解できます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: 継承の制御とクラス種別の選択基準</li>
+        <li><strong>オープンクラス</strong>: openキーワード、継承可能なメソッドとプロパティ</li>
+        <li><strong>抽象クラス</strong>: 抽象メソッド、不完全な実装、継承の基盤</li>
+        <li><strong>データクラス</strong>: 自動生成メソッド、分解代入、イミュータビリティ</li>
+        <li><strong>シールクラス</strong>: 制限された継承、網羅性チェック、型安全性</li>
+        <li><strong>列挙クラス</strong>: 定数の定義、メソッドとプロパティ、パターンマッチング</li>
+        <li><strong>インライン値クラス</strong>: メモリ効率、型安全性、パフォーマンス向上</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>継承の制御</strong>: Kotlinはデフォルトでfinal、PHPはデフォルトで継承可能</li>
+        <li><strong>データクラス</strong>: Kotlinはデータクラスで自動メソッド生成、PHPはデータクラスが存在しない</li>
+        <li><strong>シールクラス</strong>: Kotlinはシールクラスで制限された継承、PHPはシールクラスが存在しない</li>
+        <li><strong>列挙クラス</strong>: Kotlinは列挙クラスでメソッドやプロパティが可能、PHP 8.1以降で列挙クラスがサポート</li>
+        <li><strong>インライン値クラス</strong>: Kotlinはインライン値クラスでメモリ効率向上、PHPはインライン値クラスが存在しない</li>
+        <li><strong>型安全性</strong>: Kotlinは特殊クラスで型安全性が向上、PHPは型安全性が限定的</li>
+        <li><strong>パフォーマンス</strong>: Kotlinはインライン値クラスでパフォーマンス向上、PHPはオブジェクトのオーバーヘッド</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>オープンクラスと特殊クラスの概念を理解したら、次はプロパティの詳細な機能、カスタムゲッターとセッター、委譲プロパティなど、Kotlinのプロパティシステムを学びましょう。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./objects.html">← 前へ: Objects</a>
+        <a class="next" href="./properties.html">次へ: Properties →</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><small>原典は Kotlin 公式ドキュメントをご確認ください。</small></div>
+    </footer>
+  </body>
+  </html>

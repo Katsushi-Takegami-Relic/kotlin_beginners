@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Properties | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container content">
+      <h1>Properties</h1>
+      <p class="lede">プロパティの詳細な機能、カスタムゲッターとセッター、委譲プロパティなど、Kotlinのプロパティシステムを学びます。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>Kotlinのプロパティは、フィールドとアクセサ（ゲッター・セッター）を統合した概念です。Javaのフィールドとメソッドの組み合わせよりも簡潔で安全に記述できます。</p>
+
+      <pre class="code"><code>class Person {
+    // 基本的なプロパティ
+    var name: String = ""
+    var age: Int = 0
+    
+    // 読み取り専用プロパティ
+    val isAdult: Boolean
+        get() = age >= 18
+    
+    // 計算プロパティ
+    val displayName: String
+        get() = if (name.isNotEmpty()) name else "Unknown"
+}
+
+fun main() {
+    val person = Person()
+    person.name = "Alice"
+    person.age = 25
+    
+    println("Name: ${person.name}")
+    // 出力: Name: Alice
+    println("Age: ${person.age}")
+    // 出力: Age: 25
+    println("Is adult: ${person.isAdult}")
+    // 出力: Is adult: true
+    println("Display name: ${person.displayName}")
+    // 出力: Display name: Alice
+}
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>プロパティの概念</strong>: Kotlin はプロパティでフィールドとアクセサを統合、PHP はプロパティとメソッドを分離</li>
+        <li><strong>アクセサの自動生成</strong>: Kotlin はゲッター・セッターが自動生成、PHP は手動でゲッター・セッターを実装</li>
+        <li><strong>読み取り専用</strong>: Kotlin は <code>val</code> で読み取り専用、PHP は <code>readonly</code> プロパティ（PHP 8.1+）</li>
+      </ul>
+
+      <h2>2. バッキングフィールド（段階2）</h2>
+      <p>バッキングフィールドは、プロパティの値を実際に格納するフィールドです。カスタムゲッターやセッターで <code>field</code> キーワードを使用してアクセスできます。</p>
+      <pre class="code"><code>class Rectangle {
+    var width: Double = 0.0
+        set(value) {
+            if (value >= 0) {
+                field = value
+            } else {
+                throw IllegalArgumentException("Width cannot be negative")
+            }
+        }
+    
+    var height: Double = 0.0
+        set(value) {
+            if (value >= 0) {
+                field = value
+            } else {
+                throw IllegalArgumentException("Height cannot be negative")
+            }
+        }
+    
+    // 計算プロパティ（バッキングフィールドなし）
+    val area: Double
+        get() = width * height
+    
+    val perimeter: Double
+        get() = 2 * (width + height)
+    
+    // カスタムゲッター
+    val isSquare: Boolean
+        get() = width == height
+}
+
+fun main() {
+    val rect = Rectangle()
+    
+    try {
+        rect.width = 5.0
+        rect.height = 3.0
+        
+        println("Width: ${rect.width}")
+        // 出力: Width: 5.0
+        println("Height: ${rect.height}")
+        // 出力: Height: 3.0
+        println("Area: ${rect.area}")
+        // 出力: Area: 15.0
+        println("Perimeter: ${rect.perimeter}")
+        // 出力: Perimeter: 16.0
+        println("Is square: ${rect.isSquare}")
+        // 出力: Is square: false
+        
+        // 負の値を設定しようとすると例外
+        rect.width = -1.0
+    } catch (e: IllegalArgumentException) {
+        println("Error: ${e.message}")
+        // 出力: Error: Width cannot be negative
+    }
+}
+</code></pre>
+
+      <h3>PHPとの違い（バッキングフィールド）</h3>
+      <ul>
+        <li><strong>バッキングフィールドの概念</strong>: Kotlin は <code>field</code> キーワードでバッキングフィールドにアクセス、PHP は <code>$this-></code> でプロパティにアクセス</li>
+        <li><strong>カスタムアクセサ</strong>: Kotlin は <code>get</code> と <code>set</code> でカスタムアクセサを定義、PHP は <code>__get</code> と <code>__set</code> マジックメソッド</li>
+        <li><strong>バリデーション</strong>: Kotlin はセッターでバリデーションが可能、PHP はセッターメソッドでバリデーション</li>
+      </ul>
+
+      <h2>3. 拡張プロパティ（段階2）</h2>
+      <p>拡張プロパティは、既存クラスに新しいプロパティを追加する機能です。拡張関数と同様に、クラスの定義を変更することなく機能を拡張できます。</p>
+      <pre class="code"><code>// Stringクラスに拡張プロパティを追加
+val String.wordCount: Int
+    get() = trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.size
+
+val String.isPalindrome: Boolean
+    get() = this.lowercase() == this.lowercase().reversed()
+
+val String.firstChar: Char?
+    get() = if (isNotEmpty()) this[0] else null
+
+// Listクラスに拡張プロパティを追加
+val <T> List<T>.isNotEmpty: Boolean
+    get() = !isEmpty()
+
+val <T> List<T>.lastIndex: Int
+    get() = size - 1
+
+fun main() {
+    val text = "Hello World Kotlin"
+    val emptyText = ""
+    val palindrome = "racecar"
+    
+    println("Word count: ${text.wordCount}")        // 出力: Word count: 3
+    println("Is palindrome: ${text.isPalindrome}")  // 出力: Is palindrome: false
+    println("Is palindrome: ${palindrome.isPalindrome}") // 出力: Is palindrome: true
+    println("First char: ${text.firstChar}")        // 出力: First char: H
+    println("First char: ${emptyText.firstChar}")   // 出力: First char: null
+    
+    val list = listOf(1, 2, 3, 4, 5)
+    println("List is not empty: ${list.isNotEmpty}") // 出力: List is not empty: true
+    println("Last index: ${list.lastIndex}")         // 出力: Last index: 4
+}
+</code></pre>
+
+      <h3>PHPとの違い（拡張プロパティ）</h3>
+      <ul>
+        <li><strong>拡張プロパティの存在</strong>: Kotlin は拡張プロパティで既存クラスにプロパティを追加、PHP は拡張プロパティが存在しない</li>
+        <li><strong>クラス拡張</strong>: Kotlin は既存クラスの定義を変更せずに拡張、PHP は継承やトレイトで拡張</li>
+        <li><strong>型安全性</strong>: Kotlin は拡張プロパティで型安全性が保証される、PHP は動的プロパティアクセス</li>
+      </ul>
+
+      <h2>4. 委譲プロパティ（段階3）</h2>
+      <p>委譲プロパティは、<code>by</code> キーワードを使用して、プロパティのアクセスを他のオブジェクトに委譲する機能です。標準ライブラリには <code>lazy</code>、<code>observable</code> などが用意されています。</p>
+      <pre class="code"><code>import kotlin.properties.Delegates
+
+class User {
+    // lazy委譲 - 初回アクセス時に初期化
+    val expensiveComputation: String by lazy {
+        println("Computing expensive value...")
+        "Computed result after heavy calculation"
+    }
+    
+    // observable委譲 - 値の変更を監視
+    var name: String by Delegates.observable("Unknown") { property, oldValue, newValue ->
+        println("Property ${property.name} changed from '$oldValue' to '$newValue'")
+    }
+    
+    // vetoable委譲 - 値の変更を検証
+    var age: Int by Delegates.vetoable(0) { property, oldValue, newValue ->
+        if (newValue >= 0) {
+            println("Age updated from $oldValue to $newValue")
+            true // 変更を許可
+        } else {
+            println("Invalid age: $newValue, keeping old value: $oldValue")
+            false // 変更を拒否
+        }
+    }
+}
+
+fun main() {
+    val user = User()
+    
+    // lazy委譲のテスト
+    println("Before accessing expensive computation")
+    // 出力: Before accessing expensive computation
+    println("Value: ${user.expensiveComputation}")
+    // 出力: Computing expensive value...
+    // 出力: Value: Computed result after heavy calculation
+    println("Value again: ${user.expensiveComputation}") // 再計算されない
+    // 出力: Value: Computed result after heavy calculation
+    
+    // observable委譲のテスト
+    user.name = "Alice"
+    // 出力: Property name changed from 'Unknown' to 'Alice'
+    user.name = "Bob"
+    // 出力: Property name changed from 'Alice' to 'Bob'
+    
+    // vetoable委譲のテスト
+    user.age = 25
+    // 出力: Age updated from 0 to 25
+    user.age = -5  // 拒否される
+    // 出力: Invalid age: -5, keeping old value: 25
+    user.age = 30
+    // 出力: Age updated from 25 to 30
+}
+</code></pre>
+
+      <h3>PHPとの違い（委譲プロパティ）</h3>
+      <ul>
+        <li><strong>委譲プロパティの存在</strong>: Kotlin は <code>by</code> キーワードで委譲プロパティ、PHP は委譲プロパティが存在しない</li>
+        <li><strong>遅延初期化</strong>: Kotlin は <code>lazy</code> で遅延初期化、PHP は手動で遅延初期化を実装</li>
+        <li><strong>値の監視</strong>: Kotlin は <code>observable</code> で値の変更を監視、PHP は手動で値の変更を監視</li>
+        <li><strong>値の検証</strong>: Kotlin は <code>vetoable</code> で値の変更を検証、PHP はセッターメソッドで値の検証</li>
+      </ul>
+
+      <h2>5. カスタム委譲（段階3）</h2>
+      <p>カスタム委譲は、独自の委譲クラスを作成して、プロパティの動作をカスタマイズする機能です。</p>
+      <pre class="code"><code>import kotlin.reflect.KProperty
+
+// カスタム委譲クラス
+class LoggingProperty<T>(private var value: T) {
+    operator fun getValue(thisRef: Any?, property: KProperty<*>): T {
+        println("Getting value of '${property.name}' = $value")
+        return value
+    }
+    
+    operator fun setValue(thisRef: Any?, property: KProperty<*>, newValue: T) {
+        println("Setting value of '${property.name}' from $value to $newValue")
+        value = newValue
+    }
+}
+
+// バリデーション付き委譲クラス
+class ValidatedProperty<T>(
+    private var value: T,
+    private val validator: (T) -> Boolean
+) {
+    operator fun getValue(thisRef: Any?, property: KProperty<*>): T = value
+    
+    operator fun setValue(thisRef: Any?, property: KProperty<*>, newValue: T) {
+        if (validator(newValue)) {
+            value = newValue
+        } else {
+            throw IllegalArgumentException("Invalid value for ${property.name}: $newValue")
+        }
+    }
+}
+
+class Configuration {
+    // ログ付きプロパティ
+    var debugMode: Boolean by LoggingProperty(false)
+    var logLevel: String by LoggingProperty("INFO")
+    
+    // バリデーション付きプロパティ
+    var port: Int by ValidatedProperty(8080) { it in 1..65535 }
+    var timeout: Long by ValidatedProperty(30000L) { it > 0 }
+}
+
+fun main() {
+    val config = Configuration()
+    
+    // ログ付きプロパティのテスト
+    config.debugMode = true
+    // 出力: Setting value of 'debugMode' from false to true
+    config.logLevel = "DEBUG"
+    // 出力: Setting value of 'logLevel' from INFO to DEBUG
+    println("Debug mode: ${config.debugMode}")
+    // 出力: Getting value of 'debugMode' = true
+    // 出力: Debug mode: true
+    println("Log level: ${config.logLevel}")
+    // 出力: Getting value of 'logLevel' = DEBUG
+    // 出力: Log level: DEBUG
+    
+    // バリデーション付きプロパティのテスト
+    try {
+        config.port = 9000
+        config.timeout = 60000L
+        println("Port: ${config.port}")
+        // 出力: Port: 9000
+        println("Timeout: ${config.timeout}")
+        // 出力: Timeout: 60000
+        
+        // 無効な値を設定しようとすると例外
+        config.port = 70000
+    } catch (e: IllegalArgumentException) {
+        println("Error: ${e.message}")
+        // 出力: Error: Invalid value for port: 70000
+    }
+}
+</code></pre>
+
+      <h3>PHPとの違い（カスタム委譲）</h3>
+      <ul>
+        <li><strong>カスタム委譲の存在</strong>: Kotlin はカスタム委譲クラスでプロパティの動作をカスタマイズ、PHP はカスタム委譲が存在しない</li>
+        <li><strong>演算子オーバーロード</strong>: Kotlin は <code>getValue</code> と <code>setValue</code> で演算子をオーバーロード、PHP は演算子オーバーロードが限定的</li>
+        <li><strong>プロパティ情報</strong>: Kotlin は <code>KProperty</code> でプロパティの情報にアクセス、PHP はリフレクションでプロパティの情報にアクセス</li>
+      </ul>
+
+      <h2>6. 委譲プロパティの実用的な例（段階4）</h2>
+      <p>委譲プロパティを実際のアプリケーションで活用する例を見てみましょう。</p>
+      <pre class="code"><code>import kotlin.properties.Delegates
+import kotlin.reflect.KProperty
+
+// 設定ファイルからの読み込みを委譲するクラス
+class ConfigProperty<T>(
+    private val key: String,
+    private val defaultValue: T,
+    private val configManager: ConfigManager
+) {
+    operator fun getValue(thisRef: Any?, property: KProperty<*>): T {
+        return configManager.get(key, defaultValue)
+    }
+    
+    operator fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
+        configManager.set(key, value)
+    }
+}
+
+// 設定管理クラス
+class ConfigManager {
+    private val config = mutableMapOf<String, Any>()
+    
+    fun <T> get(key: String, defaultValue: T): T {
+        return config[key] as? T ?: defaultValue
+    }
+    
+    fun <T> set(key: String, value: T) {
+        config[key] = value
+        println("Config updated: $key = $value")
+        // 出力例: Config updated: db.url = 192.168.1.100:3306
+    }
+}
+
+// データベース接続の遅延初期化
+class DatabaseConnection {
+    private val connection by lazy {
+        println("Initializing database connection...")
+        // 出力: Initializing database connection...
+        // 実際のデータベース接続処理
+        "Connected to database"
+    }
+    
+    fun query(sql: String): String {
+        println("Executing query: $sql")
+        // 出力例: Executing query: SELECT * FROM users
+        return "Result from $connection"
+    }
+}
+
+// キャッシュ付きプロパティ
+class CachedProperty<T>(
+    private val initializer: () -> T,
+    private val cacheTimeout: Long = 60000 // 1分
+) {
+    private var cachedValue: T? = null
+    private var lastUpdate: Long = 0
+    
+    operator fun getValue(thisRef: Any?, property: KProperty<*>): T {
+        val currentTime = System.currentTimeMillis()
+        
+        if (cachedValue == null || currentTime - lastUpdate > cacheTimeout) {
+            cachedValue = initializer()
+            lastUpdate = currentTime
+            println("Cache updated for ${property.name}")
+            // 出力例: Cache updated for expensiveData
+        }
+        
+        return cachedValue!!
+    }
+}
+
+class Application {
+    private val configManager = ConfigManager()
+    
+    // 設定ファイルからの読み込みを委譲
+    var databaseUrl: String by ConfigProperty("db.url", "localhost:3306", configManager)
+    var maxConnections: Int by ConfigProperty("db.max_connections", 10, configManager)
+    var debugMode: Boolean by ConfigProperty("app.debug", false, configManager)
+    
+    // 遅延初期化
+    private val database by lazy { DatabaseConnection() }
+    
+    // キャッシュ付きプロパティ
+    val expensiveData: List<String> by CachedProperty {
+        println("Computing expensive data...")
+        listOf("Data 1", "Data 2", "Data 3", "Data 4", "Data 5")
+    }
+    
+    fun start() {
+        println("Starting application...")
+        // 出力: Starting application...
+        println("Database URL: $databaseUrl")
+        // 出力: Database URL: localhost:3306
+        println("Max connections: $maxConnections")
+        // 出力: Max connections: 10
+        println("Debug mode: $debugMode")
+        // 出力: Debug mode: false
+        
+        // データベースクエリの実行
+        val result = database.query("SELECT * FROM users")
+        println("Query result: $result")
+        // 出力: Query result: Result from Connected to database
+        
+        // キャッシュ付きプロパティのテスト
+        println("Expensive data: $expensiveData")
+        // 出力: Computing expensive data...
+        // 出力: Expensive data: [Data 1, Data 2, Data 3, Data 4, Data 5]
+        println("Expensive data again: $expensiveData") // キャッシュから取得
+        // 出力: Expensive data: [Data 1, Data 2, Data 3, Data 4, Data 5]
+        
+        // 設定の更新
+        databaseUrl = "192.168.1.100:3306"
+        maxConnections = 20
+    }
+}
+
+fun main() {
+    val app = Application()
+    app.start()
+}
+</code></pre>
+
+      <h3>PHPとの違い（実用的な例）</h3>
+      <ul>
+        <li><strong>設定管理</strong>: Kotlin は委譲プロパティで設定管理が簡潔、PHP は手動で設定管理を実装</li>
+        <li><strong>遅延初期化</strong>: Kotlin は <code>lazy</code> で遅延初期化が簡単、PHP は手動で遅延初期化を実装</li>
+        <li><strong>キャッシュ機能</strong>: Kotlin は委譲プロパティでキャッシュ機能が実装しやすい、PHP は手動でキャッシュ機能を実装</li>
+        <li><strong>コードの簡潔性</strong>: Kotlin は委譲プロパティでコードが簡潔、PHP は冗長なコードになりがち</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たすクラスを作成してください：</p>
+      <ul>
+        <li>ユーザー管理クラス <code>UserManager</code></li>
+        <li>ユーザーIDの自動生成（委譲プロパティを使用）</li>
+        <li>ユーザー名のバリデーション（カスタム委譲を使用）</li>
+        <li>ユーザーリストのキャッシュ（キャッシュ付き委譲を使用）</li>
+        <li>設定の監視（observable委譲を使用）</li>
+      </ul>
+      <pre class="code"><code>// ここにコードを書いてください
+
+fun main() {
+    val userManager = UserManager()
+    
+    // ユーザーの追加
+    userManager.addUser("alice")
+    userManager.addUser("bob")
+    userManager.addUser("charlie")
+    
+    // ユーザーリストの表示
+    println("Users: ${userManager.users}")
+    
+    // 設定の変更
+    userManager.maxUsers = 5
+    userManager.maxUsers = 3
+}
+</code></pre>
+      <details class="solution">
+        <summary>解答例を表示</summary>
+        <pre class="code"><code>import kotlin.properties.Delegates
+import kotlin.reflect.KProperty
+
+// ユーザーIDの自動生成を委譲するクラス
+class AutoIncrementProperty {
+    private var counter = 0
+    
+    operator fun getValue(thisRef: Any?, property: KProperty<*>): Int {
+        return ++counter
+    }
+}
+
+// ユーザー名のバリデーションを委譲するクラス
+class ValidatedUsernameProperty {
+    private var value: String = ""
+    
+    operator fun getValue(thisRef: Any?, property: KProperty<*>): String = value
+    
+    operator fun setValue(thisRef: Any?, property: KProperty<*>, newValue: String) {
+        if (newValue.length >= 3 && newValue.all { it.isLetterOrDigit() }) {
+            value = newValue
+        } else {
+            throw IllegalArgumentException("Username must be at least 3 characters and contain only letters and digits")
+        }
+    }
+}
+
+// キャッシュ付きプロパティ
+class CachedProperty<T>(
+    private val initializer: () -> T,
+    private val cacheTimeout: Long = 5000 // 5秒
+) {
+    private var cachedValue: T? = null
+    private var lastUpdate: Long = 0
+    
+    operator fun getValue(thisRef: Any?, property: KProperty<*>): T {
+        val currentTime = System.currentTimeMillis()
+        
+        if (cachedValue == null || currentTime - lastUpdate > cacheTimeout) {
+            cachedValue = initializer()
+            lastUpdate = currentTime
+            println("Cache updated for ${property.name}")
+            // 出力例: Cache updated for userCount
+        }
+        
+        return cachedValue!!
+    }
+}
+
+class UserManager {
+    private val users = mutableListOf<String>()
+    
+    // ユーザーIDの自動生成
+    val nextUserId: Int by AutoIncrementProperty()
+    
+    // 設定の監視
+    var maxUsers: Int by Delegates.observable(10) { property, oldValue, newValue ->
+        println("${property.name} changed from $oldValue to $newValue")
+        // 出力例: maxUsers changed from 10 to 5
+    }
+    
+    // ユーザーリストのキャッシュ
+    val userCount: Int by CachedProperty {
+        println("Computing user count...")
+        // 出力: Computing user count...
+        users.size
+    }
+    
+    fun addUser(username: String) {
+        try {
+            if (users.size < maxUsers) {
+                users.add(username)
+                println("User '$username' added with ID: $nextUserId")
+                // 出力例: User 'alice' added with ID: 1
+            } else {
+                println("Cannot add user: maximum users reached ($maxUsers)")
+                // 出力例: Cannot add user: maximum users reached (3)
+            }
+        } catch (e: IllegalArgumentException) {
+            println("Error: ${e.message}")
+            // 出力例: Error: Username must be at least 3 characters and contain only letters and digits
+        }
+    }
+    
+    fun getUsers(): List<String> = users.toList()
+}
+
+fun main() {
+    val userManager = UserManager()
+    
+    // ユーザーの追加
+    userManager.addUser("alice")
+    userManager.addUser("bob")
+    userManager.addUser("charlie")
+    
+    // ユーザーリストの表示
+    println("Users: ${userManager.getUsers()}")
+    // 出力: Users: [alice, bob, charlie]
+    println("User count: ${userManager.userCount}")
+    // 出力: User count: 3
+    println("User count again: ${userManager.userCount}") // キャッシュから取得
+    // 出力: User count: 3
+    
+    // 設定の変更
+    userManager.maxUsers = 5
+    userManager.maxUsers = 3
+    
+    // ユーザーの追加（制限に達した場合）
+    userManager.addUser("david")
+    userManager.addUser("eve")
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-intermediate-properties.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Intermediate: Properties</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>プロパティは、Kotlinのフィールドとアクセサを統合した重要な機能です。段階的に学習することで、カスタムゲッター・セッター、委譲プロパティ、拡張プロパティなどの高度な機能を活用できます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: プロパティの目的と基本的な使用方法</li>
+        <li><strong>バッキングフィールド</strong>: fieldキーワード、カスタムゲッター・セッター</li>
+        <li><strong>拡張プロパティ</strong>: 既存クラスへのプロパティ追加</li>
+        <li><strong>委譲プロパティ</strong>: byキーワード、標準委譲（lazy、observable、vetoable）</li>
+        <li><strong>カスタム委譲</strong>: 独自委譲クラスの作成、演算子オーバーロード</li>
+        <li><strong>実用的な例</strong>: 設定管理、遅延初期化、キャッシュ機能</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>プロパティの概念</strong>: Kotlinはプロパティでフィールドとアクセサを統合、PHPはプロパティとメソッドを分離</li>
+        <li><strong>アクセサの自動生成</strong>: Kotlinはゲッター・セッターが自動生成、PHPは手動でゲッター・セッターを実装</li>
+        <li><strong>拡張プロパティ</strong>: Kotlinは拡張プロパティで既存クラスにプロパティを追加、PHPは拡張プロパティが存在しない</li>
+        <li><strong>委譲プロパティ</strong>: Kotlinはbyキーワードで委譲プロパティ、PHPは委譲プロパティが存在しない</li>
+        <li><strong>遅延初期化</strong>: Kotlinはlazyで遅延初期化、PHPは手動で遅延初期化を実装</li>
+        <li><strong>値の監視</strong>: Kotlinはobservableで値の変更を監視、PHPは手動で値の変更を監視</li>
+        <li><strong>コードの簡潔性</strong>: Kotlinは委譲プロパティでコードが簡潔、PHPは冗長なコードになりがち</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>プロパティの概念を理解したら、次はnull安全の詳細な機能、スマートキャスト、null安全なコレクション操作など、Kotlinのnull安全システムを学びましょう。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./open-and-special-classes.html">← 前へ: Open and special classes</a>
+        <a class="next" href="./intermediate-null-safety.html">次へ: Null safety →</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><small>原典は Kotlin 公式ドキュメントをご確認ください。</small></div>
+    </footer>
+  </body>
+  </html>

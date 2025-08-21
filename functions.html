@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Functions | Kotlin ツアー（日本語・簡潔版）</title>
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="./index.html">Kotlin ツアー</a>
+        <nav class="nav">
+          <a href="./index.html">コース一覧</a>
+          <a href="./next-steps.html">次のステップ</a>
+          <a class="source" href="https://kotlinlang.org/docs/" target="_blank" rel="noreferrer">公式ドキュメント</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container content">
+      <h1>Functions</h1>
+      <p class="lede">Kotlinの関数の定義、パラメータ、戻り値、スコープなどの基本概念と使用方法を学びます。</p>
+
+      <h2>1. 基本概念（段階1）</h2>
+      <p>Kotlinの関数は、再利用可能なコードブロックを定義するための重要な機能です。JavaやPHPと似た構文を持ちますが、Kotlinらしい特徴があります。</p>
+
+      <pre class="code"><code>// 基本的な関数の定義と使用
+fun main() {
+    // 関数の呼び出し
+    greet("Alice")
+    // 出力: Hello, Alice!
+    
+    // 戻り値のある関数
+    val result = add(5, 3)
+    println("5 + 3 = $result")
+    // 出力: 5 + 3 = 8
+    
+    // 式としての関数
+    val max = getMax(10, 20)
+    println("Maximum: $max")
+    // 出力: Maximum: 20
+}
+
+// 基本的な関数定義
+fun greet(name: String) {
+    println("Hello, $name!")
+}
+
+// 戻り値のある関数
+fun add(a: Int, b: Int): Int {
+    return a + b
+}
+
+// 式としての関数（単一式）
+fun getMax(a: Int, b: Int): Int = if (a > b) a else b
+</code></pre>
+
+      <h3>PHPとの違い（基本概念）</h3>
+      <ul>
+        <li><strong>関数の概念</strong>: Kotlin は <code>fun</code> キーワードで関数定義、PHP は <code>function</code> キーワードで関数定義</li>
+        <li><strong>型安全性</strong>: Kotlin はパラメータと戻り値の型を明示、PHP は型の明示が任意</li>
+        <li><strong>式としての使用</strong>: Kotlin は関数を式として使用可能、PHP は関数が値を返す</li>
+      </ul>
+
+      <h2>2. 関数のパラメータ（段階2）</h2>
+      <p>Kotlinの関数は、様々な種類のパラメータを受け取ることができます。デフォルト値、名前付き引数、可変長引数などが利用可能です。</p>
+      <pre class="code"><code>fun main() {
+    // 基本的なパラメータ
+    greet("Alice", "Smith")
+    // 出力: Hello, Alice Smith!
+    
+    // デフォルト値のあるパラメータ
+    greetWithTitle("Bob")
+    // 出力: Hello, Mr./Ms. Bob!
+    greetWithTitle("Charlie", "Dr.")
+    // 出力: Hello, Dr. Charlie!
+    
+    // 名前付き引数
+    createUser(
+        name = "Alice",
+        age = 25,
+        email = "alice@example.com"
+    )
+    // 出力: Creating user: Alice (Age: 25, Email: alice@example.com, Active: true)
+    
+    // 可変長引数
+    val sum1 = sum(1, 2, 3, 4, 5)
+    val sum2 = sum(10, 20)
+    println("Sum1: $sum1, Sum2: $sum2")
+    // 出力: Sum1: 15, Sum2: 30
+    
+    // 複数の可変長引数
+    printInfo("Alice", "Bob", "Charlie")
+    // 出力:
+    // Names: Alice, Bob, Charlie
+    // Ages: 
+}
+
+// 基本的なパラメータ
+fun greet(firstName: String, lastName: String) {
+    println("Hello, $firstName $lastName!")
+}
+
+// デフォルト値のあるパラメータ
+fun greetWithTitle(name: String, title: String = "Mr./Ms.") {
+    println("Hello, $title $name!")
+}
+
+// 名前付き引数を使用する関数
+fun createUser(name: String, age: Int, email: String, isActive: Boolean = true) {
+    println("Creating user: $name (Age: $age, Email: $email, Active: $isActive)")
+}
+
+// 可変長引数
+fun sum(vararg numbers: Int): Int {
+    return numbers.sum()
+}
+
+// 複数の可変長引数
+fun printInfo(vararg names: String, vararg ages: Int) {
+    println("Names: ${names.joinToString(", ")}")
+    println("Ages: ${ages.joinToString(", ")}")
+}
+</code></pre>
+
+      <h3>PHPとの違い（関数のパラメータ）</h3>
+      <ul>
+        <li><strong>パラメータの型</strong>: Kotlin は <code>name: String</code> で型指定、PHP は <code>$name</code> で型指定なし</li>
+        <li><strong>デフォルト値</strong>: Kotlin は <code>title: String = "Mr./Ms."</code> でデフォルト値、PHP は <code>$title = "Mr./Ms."</code> でデフォルト値</li>
+        <li><strong>名前付き引数</strong>: Kotlin は <code>name = "Alice"</code> で名前付き引数、PHP は <code>name: "Alice"</code> で名前付き引数（PHP 8.0+）</li>
+        <li><strong>可変長引数</strong>: Kotlin は <code>vararg numbers: Int</code> で可変長引数、PHP は <code>...$numbers</code> で可変長引数</li>
+      </ul>
+
+      <h2>3. 関数の戻り値（段階2）</h2>
+      <p>Kotlinの関数は、様々な型の値を返すことができます。単一の値、複数の値、Unit型（戻り値なし）などが利用可能です。</p>
+      <pre class="code"><code>fun main() {
+    // 基本的な戻り値
+    val result = multiply(4, 5)
+    println("4 × 5 = $result")
+    // 出力: 4 × 5 = 20
+    
+    // 複数の値を返す（Pair、Triple）
+    val (min, max) = findMinMax(listOf(3, 1, 4, 1, 5, 9, 2, 6))
+    println("Min: $min, Max: $max")
+    // 出力: Min: 1, Max: 9
+    
+    // 複雑なオブジェクトを返す
+    val user = createUserInfo("Alice", 25)
+    println("User: ${user.name}, Age: ${user.age}, Status: ${user.status}")
+    // 出力: User: Alice, Age: 25, Status: Adult
+    
+    // 戻り値なしの関数
+    printDivider()
+    // 出力: ====================
+    
+    // 条件付きの戻り値
+    val grade = calculateGrade(85)
+    println("Grade: $grade")
+    // 出力: Grade: B
+}
+
+// 基本的な戻り値
+fun multiply(a: Int, b: Int): Int {
+    return a * b
+}
+
+// 複数の値を返す
+fun findMinMax(numbers: List<Int>): Pair<Int, Int> {
+    return Pair(numbers.minOrNull() ?: 0, numbers.maxOrNull() ?: 0)
+}
+
+// より簡潔な書き方
+fun findMinMax2(numbers: List<Int>) = 
+    Pair(numbers.minOrNull() ?: 0, numbers.maxOrNull() ?: 0)
+
+// 複雑なオブジェクトを返す
+data class UserInfo(
+    val name: String,
+    val age: Int,
+    val status: String
+)
+
+fun createUserInfo(name: String, age: Int): UserInfo {
+    val status = when {
+        age < 18 -> "Minor"
+        age < 65 -> "Adult"
+        else -> "Senior"
+    }
+    return UserInfo(name, age, status)
+}
+
+// 戻り値なしの関数（Unit型）
+fun printDivider() {
+    println("=" * 20)
+}
+
+// 条件付きの戻り値
+fun calculateGrade(score: Int): String {
+    return when {
+        score >= 90 -> "A"
+        score >= 80 -> "B"
+        score >= 70 -> "C"
+        score >= 60 -> "D"
+        else -> "F"
+    }
+}
+
+// 拡張関数で文字列の繰り返し
+operator fun String.times(n: Int): String {
+    return this.repeat(n)
+}
+</code></pre>
+
+      <h3>PHPとの違い（関数の戻り値）</h3>
+      <ul>
+        <li><strong>戻り値の型</strong>: Kotlin は <code>: Int</code> で戻り値の型指定、PHP は戻り値の型指定なし</li>
+        <li><strong>複数の値を返す</strong>: Kotlin は <code>Pair</code>、<code>Triple</code> で複数値、PHP は配列で複数値</li>
+        <li><strong>データクラス</strong>: Kotlin は <code>data class</code> で構造化データ、PHP は配列やクラスで構造化データ</li>
+        <li><strong>Unit型</strong>: Kotlin は <code>Unit</code> で戻り値なしを明示、PHP は戻り値なしを明示しない</li>
+        <li><strong>拡張関数</strong>: Kotlin は <code>operator fun String.times</code> で拡張関数、PHP は拡張関数の概念なし</li>
+      </ul>
+
+      <h2>4. 関数のスコープと可視性（段階3）</h2>
+      <p>Kotlinの関数は、様々なスコープと可視性を持つことができます。トップレベル関数、メンバー関数、ローカル関数などが利用可能です。</p>
+      <pre class="code"><code>// トップレベル関数（ファイル内でどこからでもアクセス可能）
+fun topLevelFunction() {
+    println("This is a top-level function")
+    // 出力: This is a top-level function
+}
+
+// プライベート関数（ファイル内でのみアクセス可能）
+private fun privateFunction() {
+    println("This is a private function")
+    // 出力: This is a private function
+}
+
+class Calculator {
+    // パブリックメンバー関数（デフォルト）
+    fun add(a: Int, b: Int): Int {
+        return a + b
+    }
+    
+    // プライベートメンバー関数
+    private fun validateInput(value: Int): Boolean {
+        return value > 0
+    }
+    
+    // 内部関数（同じモジュール内でのみアクセス可能）
+    internal fun multiply(a: Int, b: Int): Int {
+        if (validateInput(a) && validateInput(b)) {
+            return a * b
+        }
+        return 0
+    }
+    
+    // 保護された関数（サブクラスでのみアクセス可能）
+    protected fun divide(a: Int, b: Int): Double {
+        return if (b != 0) a.toDouble() / b else 0.0
+    }
+    
+    // ローカル関数（関数内でのみ定義・使用可能）
+    fun complexCalculation(x: Int, y: Int): Int {
+        fun localHelper(value: Int): Int {
+            return value * 2
+        }
+        
+        val doubledX = localHelper(x)
+        val doubledY = localHelper(y)
+        return doubledX + doubledY
+    }
+}
+
+// オブジェクト内の関数
+object MathUtils {
+    fun factorial(n: Int): Long {
+        return if (n <= 1) 1 else n * factorial(n - 1)
+    }
+    
+    fun isPrime(n: Int): Boolean {
+        if (n < 2) return false
+        for (i in 2..kotlin.math.sqrt(n.toDouble()).toInt()) {
+            if (n % i == 0) return false
+        }
+        return true
+    }
+}
+
+fun main() {
+    // トップレベル関数の呼び出し
+    topLevelFunction()
+    
+    // プライベート関数の呼び出し（同じファイル内なので可能）
+    privateFunction()
+    
+    // クラスのインスタンス作成とメソッド呼び出し
+    val calculator = Calculator()
+    println("Addition: ${calculator.add(5, 3)}")
+    // 出力: Addition: 8
+    println("Multiplication: ${calculator.multiply(4, 6)}")
+    // 出力: Multiplication: 24
+    println("Complex calculation: ${calculator.complexCalculation(2, 3)}")
+    // 出力: Complex calculation: 10
+    
+    // オブジェクト内の関数呼び出し
+    println("Factorial of 5: ${MathUtils.factorial(5)}")
+    // 出力: Factorial of 5: 120
+    println("Is 17 prime? ${MathUtils.isPrime(17)}")
+    // 出力: Is 17 prime? true
+    
+    // ローカル関数の例
+    fun localGreeting(name: String): String {
+        return "Hello from local function, $name!"
+    }
+    
+    println(localGreeting("Alice"))
+    // 出力: Hello from local function, Alice!
+}
+</code></pre>
+
+      <h3>PHPとの違い（関数のスコープと可視性）</h3>
+      <ul>
+        <li><strong>トップレベル関数</strong>: Kotlin はファイル内でトップレベル関数、PHP は名前空間内で関数</li>
+        <li><strong>可視性修飾子</strong>: Kotlin は <code>public</code>、<code>private</code>、<code>internal</code>、<code>protected</code>、PHP は <code>public</code>、<code>private</code>、<code>protected</code></li>
+        <li><strong>ローカル関数</strong>: Kotlin は関数内でローカル関数定義、PHP は関数内で関数定義不可</li>
+        <li><strong>オブジェクト</strong>: Kotlin は <code>object</code> でシングルトンオブジェクト、PHP はクラスでシングルトンパターン実装</li>
+        <li><strong>内部可視性</strong>: Kotlin は <code>internal</code> でモジュール内可視性、PHP は内部可視性の概念なし</li>
+      </ul>
+
+      <h2>5. 高階関数とラムダ式（段階3）</h2>
+      <p>Kotlinは関数型プログラミングをサポートしており、関数をパラメータとして受け取ったり、関数を戻り値として返したりすることができます。</p>
+      <pre class="code"><code>fun main() {
+    // 高階関数の使用
+    val numbers = listOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+    
+    // filter関数でラムダ式を使用
+    val evenNumbers = numbers.filter { it % 2 == 0 }
+    println("Even numbers: $evenNumbers")
+    // 出力: Even numbers: [2, 4, 6, 8, 10]
+    
+    // map関数でラムダ式を使用
+    val doubledNumbers = numbers.map { it * 2 }
+    println("Doubled numbers: $doubledNumbers")
+    // 出力: Doubled numbers: [2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
+    
+    // カスタム高階関数の使用
+    val result = processNumbers(numbers) { it * it }
+    println("Squared numbers: $result")
+    // 出力: Squared numbers: [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]
+    
+    // 条件付き処理の高階関数
+    val filteredResult = filterAndTransform(numbers) { it > 5 } { it * 10 }
+    println("Filtered and transformed: $filteredResult")
+    // 出力: Filtered and transformed: [60, 70, 80, 90, 100]
+    
+    // 関数を戻り値として返す高階関数
+    val multiplier = createMultiplier(5)
+    println("5 × 3 = ${multiplier(3)}")
+    // 出力: 5 × 3 = 15
+    
+    // 複数の条件を組み合わせた高階関数
+    val complexResult = processWithMultipleConditions(numbers) { it % 2 == 0 } { it > 5 } { it * 2 }
+    println("Complex processing: $complexResult")
+    // 出力: Complex processing: [12, 16, 20]
+}
+
+// 高階関数：関数をパラメータとして受け取る
+fun processNumbers(numbers: List<Int>, operation: (Int) -> Int): List<Int> {
+    return numbers.map(operation)
+}
+
+// 複数の条件を持つ高階関数
+fun filterAndTransform(
+    numbers: List<Int>,
+    filter: (Int) -> Boolean,
+    transform: (Int) -> Int
+): List<Int> {
+    return numbers.filter(filter).map(transform)
+}
+
+// 関数を戻り値として返す高階関数
+fun createMultiplier(factor: Int): (Int) -> Int {
+    return { number -> number * factor }
+}
+
+// 複数の条件を組み合わせた高階関数
+fun processWithMultipleConditions(
+    numbers: List<Int>,
+    filter1: (Int) -> Boolean,
+    filter2: (Int) -> Boolean,
+    transform: (Int) -> Int
+): List<Int> {
+    return numbers
+        .filter(filter1)
+        .filter(filter2)
+        .map(transform)
+}
+
+// カスタムコレクション拡張関数
+fun <T> List<T>.customFilter(predicate: (T) -> Boolean): List<T> {
+    val result = mutableListOf<T>()
+    for (item in this) {
+        if (predicate(item)) {
+            result.add(item)
+        }
+    }
+    return result
+}
+
+// 関数型の型エイリアス
+typealias NumberProcessor = (Int) -> Int
+typealias NumberPredicate = (Int) -> Boolean
+
+// 型エイリアスを使用した高階関数
+fun processWithTypeAlias(
+    numbers: List<Int>,
+    predicate: NumberPredicate,
+    processor: NumberProcessor
+): List<Int> {
+    return numbers.filter(predicate).map(processor)
+}
+</code></pre>
+
+      <h3>PHPとの違い（高階関数とラムダ式）</h3>
+      <ul>
+        <li><strong>高階関数</strong>: Kotlin は関数をパラメータとして受け取る、PHP はコールバック関数として関数を受け取る</li>
+        <li><strong>ラムダ式</strong>: Kotlin は <code>{ it * 2 }</code> でラムダ式、PHP は <code>fn($x) => $x * 2</code> でアロー関数（PHP 7.4+）</li>
+        <li><strong>関数型</strong>: Kotlin は <code>(Int) -> Int</code> で関数型、PHP は <code>callable</code> で関数型</li>
+        <li><strong>型エイリアス</strong>: Kotlin は <code>typealias</code> で型エイリアス、PHP は型エイリアスの概念なし</li>
+        <li><strong>拡張関数</strong>: Kotlin は <code>fun List&lt;T&gt;.customFilter</code> で拡張関数、PHP は拡張関数の概念なし</li>
+      </ul>
+
+      <h2>6. 実践的な関数の使用例（段階4）</h2>
+      <p>実際のアプリケーションで関数を活用する例を見てみましょう。</p>
+      <pre class="code"><code>// 実践的な関数の使用例
+class UserManager {
+    
+    data class User(
+        val id: Int,
+        val name: String,
+        val email: String,
+        val age: Int,
+        val isActive: Boolean
+    )
+    
+    private val users = mutableListOf<User>()
+    private var nextId = 1
+    
+    // ユーザーの追加
+    fun addUser(name: String, email: String, age: Int): Int {
+        val user = User(nextId, name, email, age, true)
+        users.add(user)
+        return nextId++
+    }
+    
+    // ユーザーの検索（高階関数を使用）
+    fun findUsers(predicate: (User) -> Boolean): List<User> {
+        return users.filter(predicate)
+    }
+    
+    // ユーザーの更新
+    fun updateUser(id: Int, updateFunction: (User) -> User): Boolean {
+        val index = users.indexOfFirst { it.id == id }
+        if (index != -1) {
+            users[index] = updateFunction(users[index])
+            return true
+        }
+        return false
+    }
+    
+    // ユーザーの削除
+    fun deleteUser(id: Int): Boolean {
+        return users.removeIf { it.id == id }
+    }
+    
+    // 統計情報の取得
+    fun getStatistics(): Map<String, Any> {
+        val activeUsers = users.filter { it.isActive }
+        
+        return mapOf(
+            "totalUsers" to users.size,
+            "activeUsers" to activeUsers.size,
+            "averageAge" to activeUsers.map { it.age }.average(),
+            "ageDistribution" to getAgeDistribution(activeUsers)
+        )
+    }
+    
+    // 年齢分布の取得
+    private fun getAgeDistribution(users: List<User>): Map<String, Int> {
+        return users.groupBy { user ->
+            when {
+                user.age < 20 -> "Teenager"
+                user.age < 30 -> "Twenties"
+                user.age < 40 -> "Thirties"
+                user.age < 50 -> "Forties"
+                else -> "Senior"
+            }
+        }.mapValues { it.value.size }
+    }
+    
+    // ユーザーの一括処理
+    fun processUsersInBatches(
+        batchSize: Int,
+        processor: (List<User>) -> Unit
+    ) {
+        users.chunked(batchSize).forEach(processor)
+    }
+    
+    // 条件付きユーザー処理
+    fun processUsersConditionally(
+        condition: (User) -> Boolean,
+        processor: (User) -> Unit
+    ) {
+        users.filter(condition).forEach(processor)
+    }
+}
+
+// ユーティリティ関数
+object StringUtils {
+    fun isValidEmail(email: String): Boolean {
+        return email.contains("@") && email.contains(".")
+    }
+    
+    fun capitalizeWords(text: String): String {
+        return text.split(" ").joinToString(" ") { word ->
+            word.replaceFirstChar { it.uppercase() }
+        }
+    }
+}
+
+// 設定管理クラス
+class ConfigManager {
+    private val config = mutableMapOf<String, Any>()
+    
+    fun set(key: String, value: Any) {
+        config[key] = value
+    }
+    
+    fun get(key: String, defaultValue: Any? = null): Any? {
+        return config[key] ?: defaultValue
+    }
+    
+    fun getString(key: String, defaultValue: String = ""): String {
+        return get(key, defaultValue) as? String ?: defaultValue
+    }
+    
+    fun getInt(key: String, defaultValue: Int = 0): Int {
+        return get(key, defaultValue) as? Int ?: defaultValue
+    }
+    
+    fun getBoolean(key: String, defaultValue: Boolean = false): Boolean {
+        return get(key, defaultValue) as? Boolean ?: defaultValue
+    }
+}
+
+fun main() {
+    val userManager = UserManager()
+    val configManager = ConfigManager()
+    
+    // 設定の設定
+    configManager.set("maxUsers", 100)
+    configManager.set("debugMode", true)
+    configManager.set("appName", "User Management System")
+    
+    // ユーザーの追加
+    userManager.addUser("Alice Johnson", "alice@example.com", 25)
+    userManager.addUser("Bob Smith", "bob@example.com", 32)
+    userManager.addUser("Charlie Brown", "charlie@example.com", 19)
+    userManager.addUser("Diana Prince", "diana@example.com", 28)
+    
+    // 高階関数を使用したユーザー検索
+    val youngUsers = userManager.findUsers { it.age < 25 }
+    val activeUsers = userManager.findUsers { it.isActive }
+    
+    println("Young users: ${youngUsers.size}")
+    // 出力: Young users: 2
+    println("Active users: ${activeUsers.size}")
+    // 出力: Active users: 4
+    
+    // ユーザーの更新
+    userManager.updateUser(1) { user ->
+        user.copy(name = StringUtils.capitalizeWords(user.name))
+    }
+    
+    // 条件付きユーザー処理
+    userManager.processUsersConditionally(
+        condition = { it.age > 25 },
+        processor = { user ->
+            println("Processing adult user: ${user.name}")
+        }
+    )
+    // 出力:
+    // Processing adult user: Bob Smith
+    // Processing adult user: Diana Prince
+    
+    // 統計情報の表示
+    val stats = userManager.getStatistics()
+    println("\n=== User Statistics ===")
+    stats.forEach { (key, value) ->
+        println("$key: $value")
+    }
+    // 出力:
+    // === User Statistics ===
+    // totalUsers: 4
+    // activeUsers: 4
+    // averageAge: 26.0
+    // ageDistribution: {Teenager=1, Twenties=2, Thirties=1}
+    
+    // 設定情報の表示
+    println("\n=== Configuration ===")
+    println("Max Users: ${configManager.getInt("maxUsers")}")
+    // 出力: Max Users: 100
+    println("Debug Mode: ${configManager.getBoolean("debugMode")}")
+    // 出力: Debug Mode: true
+    println("App Name: ${configManager.getString("appName")}")
+    // 出力: App Name: User Management System
+}
+</code></pre>
+
+      <h3>PHPとの違い（実践的な関数の使用例）</h3>
+      <ul>
+        <li><strong>データクラス</strong>: Kotlin は <code>data class</code> でユーザーオブジェクト、PHP は配列やクラスでユーザーオブジェクト</li>
+        <li><strong>高階関数</strong>: Kotlin は <code>findUsers(predicate: (User) -> Boolean)</code> で高階関数、PHP はコールバック関数で同様の機能</li>
+        <li><strong>拡張関数</strong>: Kotlin は <code>chunked(batchSize)</code> で拡張関数、PHP は <code>array_chunk()</code> で配列関数</li>
+        <li><strong>オブジェクト</strong>: Kotlin は <code>object StringUtils</code> でシングルトンオブジェクト、PHP はクラスでシングルトンパターン実装</li>
+        <li><strong>型安全</strong>: Kotlin は設定値の取得で型安全、PHP は設定値の取得で型安全性が限定的</li>
+      </ul>
+
+      <h2>練習問題</h2>
+      <p>以下の要件を満たす計算機システムを作成してください：</p>
+      <ul>
+        <li>基本的な四則演算（加算、減算、乗算、除算）</li>
+        <li>履歴機能（計算履歴の保存と表示）</li>
+        <li>統計機能（計算回数、平均値など）</li>
+        <li>高階関数を使用した計算処理</li>
+        <li>関数の適切な使用</li>
+      </ul>
+      <pre class="code"><code>data class Calculation(
+    val id: Int,
+    val operand1: Double,
+    val operand2: Double,
+    val operator: String,
+    val result: Double,
+    val timestamp: Long = System.currentTimeMillis()
+)
+
+class Calculator {
+    private val history = mutableListOf<Calculation>()
+    private var nextId = 1
+    
+    // 基本的な計算
+    fun calculate(operand1: Double, operand2: Double, operator: String): Double {
+        val result = when (operator) {
+            "+" -> operand1 + operand2
+            "-" -> operand1 - operand2
+            "*" -> operand1 * operand2
+            "/" -> if (operand2 != 0.0) operand1 / operand2 else Double.NaN
+            else -> Double.NaN
+        }
+        
+        val calculation = Calculation(nextId++, operand1, operand2, operator, result)
+        history.add(calculation)
+        
+        println("$operand1 $operator $operand2 = $result")
+        // 出力例: 10.0 + 5.0 = 15.0
+        return result
+    }
+    
+    // 高階関数を使用した計算処理
+    fun processCalculations(
+        operations: List<Triple<Double, Double, String>>,
+        processor: (Calculation) -> Unit
+    ) {
+        operations.forEach { (op1, op2, operator) ->
+            val result = calculate(op1, op2, operator)
+            val calculation = history.last()
+            processor(calculation)
+        }
+    }
+    
+    // 条件付き計算処理
+    fun calculateWithCondition(
+        operand1: Double,
+        operand2: Double,
+        operator: String,
+        condition: (Double, Double) -> Boolean,
+        onSuccess: (Double) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        if (condition(operand1, operand2)) {
+            val result = calculate(operand1, operand2, operator)
+            onSuccess(result)
+        } else {
+            onError("Condition not met for calculation")
+        }
+    }
+    
+    // 履歴の表示
+    fun showHistory() {
+        println("\n=== Calculation History ===")
+        if (history.isEmpty()) {
+            println("No calculations yet")
+            return
+        }
+        
+        history.forEach { calc ->
+            println("${calc.id}. ${calc.operand1} ${calc.operator} ${calc.operand2} = ${calc.result}")
+        }
+        // 出力例:
+        // === Calculation History ===
+        // 1. 10.0 + 5.0 = 15.0
+        // 2. 20.0 * 3.0 = 60.0
+        // 3. 100.0 / 4.0 = 25.0
+        // 4. 15.0 - 7.0 = 8.0
+    }
+    
+    // 統計情報の表示
+    fun showStatistics() {
+        if (history.isEmpty()) {
+            println("No statistics available")
+            return
+        }
+        
+        val totalCalculations = history.size
+        val validResults = history.filter { !it.result.isNaN() }
+        val averageResult = validResults.map { it.result }.average()
+        val operatorCounts = history.groupBy { it.operator }.mapValues { it.value.size }
+        
+        println("\n=== Statistics ===")
+        println("Total calculations: $totalCalculations")
+        // 出力: Total calculations: 4
+        println("Valid results: ${validResults.size}")
+        // 出力: Valid results: 4
+        println("Average result: ${String.format("%.2f", averageResult)}")
+        // 出力: Average result: 27.00
+        println("Operator usage:")
+        operatorCounts.forEach { (operator, count) ->
+            println("  $operator: $count times")
+        }
+        // 出力:
+        // Operator usage:
+        //   +: 1 times
+        //   *: 1 times
+        //   /: 1 times
+        //   -: 1 times
+    }
+    
+    // 履歴の検索
+    fun searchHistory(predicate: (Calculation) -> Boolean): List<Calculation> {
+        return history.filter(predicate)
+    }
+    
+    // 履歴のクリア
+    fun clearHistory() {
+        history.clear()
+        nextId = 1
+        println("History cleared")
+        // 出力: History cleared
+    }
+    
+    // 特定の演算子での計算履歴
+    fun getCalculationsByOperator(operator: String): List<Calculation> {
+        return history.filter { it.operator == operator }
+    }
+    
+    // 結果範囲での検索
+    fun getCalculationsInRange(minResult: Double, maxResult: Double): List<Calculation> {
+        return history.filter { it.result in minResult..maxResult }
+    }
+}
+
+fun main() {
+    val calculator = Calculator()
+    
+    // 基本的な計算
+    calculator.calculate(10, 5, "+")
+    // 出力: 10.0 + 5.0 = 15.0
+    calculator.calculate(20, 3, "*")
+    // 出力: 20.0 * 3.0 = 60.0
+    calculator.calculate(100, 4, "/")
+    // 出力: 100.0 / 4.0 = 25.0
+    calculator.calculate(15, 7, "-")
+    // 出力: 15.0 - 7.0 = 8.0
+    
+    // 高階関数を使用した一括計算
+    val operations = listOf(
+        Triple(5.0, 2.0, "+"),
+        Triple(10.0, 3.0, "*"),
+        Triple(50.0, 5.0, "/")
+    )
+    
+    println("\n=== Batch Processing ===")
+    calculator.processCalculations(operations) { calculation ->
+        println("Processed: ${calculation.operand1} ${calculation.operator} ${calculation.operand2}")
+    }
+    // 出力:
+    // === Batch Processing ===
+    // 5.0 + 2.0 = 7.0
+    // Processed: 5.0 + 2.0
+    // 10.0 * 3.0 = 30.0
+    // Processed: 10.0 * 3.0
+    // 50.0 / 5.0 = 10.0
+    // Processed: 50.0 / 5.0
+    
+    // 条件付き計算
+    println("\n=== Conditional Calculation ===")
+    calculator.calculateWithCondition(
+        operand1 = 100.0,
+        operand2 = 5.0,
+        operator = "/",
+        condition = { op1, op2 -> op1 > op2 && op2 != 0.0 },
+        onSuccess = { result -> println("Conditional calculation successful: $result") },
+        onError = { error -> println("Error: $error") }
+    )
+    // 出力:
+    // === Conditional Calculation ===
+    // 100.0 / 5.0 = 20.0
+    // Conditional calculation successful: 20.0
+    
+    // 履歴と統計の表示
+    calculator.showHistory()
+    calculator.showStatistics()
+    
+    // 履歴の検索
+    println("\n=== Search Results ===")
+    val additionResults = calculator.searchHistory { it.operator == "+" }
+    println("Addition operations: ${additionResults.size}")
+    // 出力: Addition operations: 2
+    
+    val largeResults = calculator.searchHistory { it.result > 50 }
+    println("Results > 50: ${largeResults.size}")
+    // 出力: Results > 50: 1
+}
+</code></pre>
+      </details>
+
+      <div class="refs-inline">
+        <a href="https://kotlinlang.org/docs/kotlin-tour-functions.html" target="_blank" rel="noreferrer">出典: Kotlin Tour – Functions</a>
+      </div>
+
+      <h2>セクション全体のまとめ</h2>
+      <p>関数は、Kotlinで再利用可能なコードブロックを定義するための重要な機能です。段階的に学習することで、基本的な関数定義から高度な関数型プログラミングまで、幅広い用途で活用できます。</p>
+      
+      <h3>学習のポイント</h3>
+      <ul>
+        <li><strong>基本概念</strong>: 関数の定義、パラメータ、戻り値の基本</li>
+        <li><strong>関数のパラメータ</strong>: デフォルト値、名前付き引数、可変長引数</li>
+        <li><strong>関数の戻り値</strong>: 単一値、複数値、Unit型、条件付き戻り値</li>
+        <li><strong>関数のスコープと可視性</strong>: トップレベル関数、メンバー関数、ローカル関数、可視性修飾子</li>
+        <li><strong>高階関数とラムダ式</strong>: 関数をパラメータとして受け取る、関数を戻り値として返す</li>
+        <li><strong>実践的な使用例</strong>: ユーザー管理システム、設定管理、計算機システム</li>
+      </ul>
+
+      <h3>PHPとの総合的な違い</h3>
+      <ul>
+        <li><strong>関数の定義</strong>: Kotlinはfunキーワードで関数定義、PHPはfunctionキーワードで関数定義</li>
+        <li><strong>型安全性</strong>: Kotlinはパラメータと戻り値の型を明示、PHPは型の明示が任意</li>
+        <li><strong>パラメータの型</strong>: Kotlinはname: Stringで型指定、PHPは$nameで型指定なし</li>
+        <li><strong>デフォルト値</strong>: Kotlinはtitle: String = "Mr./Ms."でデフォルト値、PHPは$title = "Mr./Ms."でデフォルト値</li>
+        <li><strong>名前付き引数</strong>: Kotlinはname = "Alice"で名前付き引数、PHPはname: "Alice"で名前付き引数（PHP 8.0+）</li>
+        <li><strong>可変長引数</strong>: Kotlinはvararg numbers: Intで可変長引数、PHPは...$numbersで可変長引数</li>
+        <li><strong>高階関数</strong>: Kotlinは関数をパラメータとして受け取る、PHPはコールバック関数として関数を受け取る</li>
+        <li><strong>ラムダ式</strong>: Kotlinは{ it * 2 }でラムダ式、PHPはfn($x) => $x * 2でアロー関数（PHP 7.4+）</li>
+        <li><strong>拡張関数</strong>: Kotlinは拡張関数の概念、PHPは拡張関数の概念なし</li>
+        <li><strong>データクラス</strong>: Kotlinはdata classで構造化データ、PHPは配列やクラスで構造化データ</li>
+      </ul>
+
+      <h3>次のステップ</h3>
+      <p>関数の基本を理解したら、次はクラスとオブジェクトの定義、継承、インターフェースなど、Kotlinのオブジェクト指向プログラミングを学びましょう。</p>
+
+      <nav class="pager">
+        <a class="prev" href="./control-flow.html">← 前へ: Control flow</a>
+        <a class="next" href="./classes.html">次へ: Classes →</a>
+      </nav>
+    </main>
+    <footer class="site-footer">
+      <div class="container"><small>原典は Kotlin 公式ドキュメントをご確認ください。</small></div>
+    </footer>
+  </body>
+  </html>
